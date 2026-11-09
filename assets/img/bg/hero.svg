@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- ヘッダー背景：建設・建築・ガーデニング・ジョギング・水泳をひとつの風景に -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#f7f0df"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc3e3"/><stop offset="1" stop-color="#3f93c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1340" cy="190" r="78" fill="#ffe2a0"/>
+  <circle cx="1340" cy="190" r="120" fill="#ffe2a0" opacity=".3"/>
+  <g fill="#fff" opacity=".8">
+    <ellipse cx="420" cy="170" rx="90" ry="26"/><ellipse cx="480" cy="155" rx="60" ry="30"/>
+    <ellipse cx="1020" cy="120" rx="80" ry="22"/><ellipse cx="1070" cy="108" rx="50" ry="24"/>
+  </g>
+  <!-- 遠くの街並み -->
+  <g fill="#b6c8d6">
+    <rect x="560" y="430" width="70" height="160"/><rect x="640" y="380" width="56" height="210"/>
+    <rect x="706" y="450" width="80" height="140"/><rect x="1180" y="410" width="64" height="180"/>
+    <rect x="1254" y="460" width="90" height="130"/><rect x="1354" y="400" width="60" height="190"/>
+    <rect x="1424" y="470" width="100" height="120"/>
+  </g>
+  <!-- 建設中の建物（鉄骨フレーム） -->
+  <g stroke="#7f97ab" stroke-width="5" fill="none">
+    <rect x="880" y="330" width="210" height="260"/>
+    <path d="M880 395h210M880 460h210M880 525h210M950 330v260M1020 330v260"/>
+    <path d="M880 330l70 65M950 330l70 65M1020 330l70 65" stroke-width="3" opacity=".7"/>
+  </g>
+  <!-- クレーン -->
+  <g stroke="#e0a43a" stroke-width="6" fill="none" stroke-linejoin="round">
+    <path d="M1130 590V210M1158 590V210M1130 210h28"/>
+    <path d="M1130 560l28-30M1130 500l28-30M1130 440l28-30M1130 380l28-30M1130 320l28-30M1130 260l28-30" stroke-width="3"/>
+    <path d="M1144 210l0-40M860 210h390M1144 170L870 210M1144 170l100 40"/>
+    <path d="M1210 210h40v24h-40z" fill="#e0a43a"/>
+  </g>
+  <path d="M960 210v80" stroke="#55606b" stroke-width="2"/>
+  <rect x="930" y="290" width="60" height="14" fill="#c46a3a"/>
+  <!-- 丘 -->
+  <path d="M0 560C220 500 420 520 600 570S1000 600 1200 560 1500 540 1600 560V900H0Z" fill="#a8d095"/>
+  <path d="M0 640C260 590 520 630 760 650S1240 640 1600 610V900H0Z" fill="#8cc07a"/>
+  <!-- 木 -->
+  <g>
+    <rect x="186" y="540" width="12" height="60" fill="#7a5a3c"/><circle cx="192" cy="520" r="44" fill="#6aa65a"/>
+    <rect x="286" y="560" width="10" height="50" fill="#7a5a3c"/><circle cx="291" cy="545" r="34" fill="#5d9a50"/>
+    <rect x="1494" y="540" width="12" height="60" fill="#7a5a3c"/><circle cx="1500" cy="520" r="40" fill="#5d9a50"/>
+  </g>
+  <!-- ジョギングコース -->
+  <path d="M-20 780C300 700 560 690 800 700S1200 690 1620 640" stroke="#efe1c0" stroke-width="46" fill="none" stroke-linecap="round"/>
+  <path d="M-20 780C300 700 560 690 800 700S1200 690 1620 640" stroke="#fff" stroke-width="3" stroke-dasharray="20 18" fill="none" opacity=".8"/>
+  <!-- ランナー -->
+  <g transform="translate(760 690)" stroke="#33465a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="10" cy="-82" r="11" fill="#33465a" stroke="none"/>
+    <path d="M6 -66L-2 -30"/>
+    <path d="M4 -60L24 -44L38 -54M4 -60L-14 -46L-26 -58"/>
+    <path d="M-2 -30L16 -10L8 12M-2 -30L-20 -12L-38 -16"/>
+  </g>
+  <!-- 池と泳ぐ人 -->
+  <path d="M960 900C980 820 1100 770 1280 770S1600 800 1620 820V900Z" fill="url(#water)"/>
+  <g stroke="#e6f5fc" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M1080 830q20-10 40 0t40 0M1300 850q20-10 40 0t40 0M1420 810q20-10 40 0t40 0"/>
+  </g>
+  <g transform="translate(1250 812)">
+    <path d="M-60 6q30 -14 60 0t60 0" stroke="#e6f5fc" stroke-width="4" fill="none"/>
+    <circle cx="0" cy="-4" r="11" fill="#33465a"/>
+    <path d="M-6 0C-30 -40 10 -50 30 -14" stroke="#33465a" stroke-width="8" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- 花壇 -->
+  <g>
+    <path d="M40 900V860h380V900Z" fill="#9b7653"/>
+    <g stroke="#4f8a43" stroke-width="4">
+      <path d="M80 860v-40M140 860v-55M200 860v-35M260 860v-50M320 860v-38M380 860v-48"/>
+    </g>
+    <g>
+      <circle cx="80" cy="816" r="12" fill="#f28c8c"/><circle cx="140" cy="800" r="14" fill="#ffd36b"/>
+      <circle cx="200" cy="820" r="11" fill="#c597e8"/><circle cx="260" cy="806" r="13" fill="#f28c8c"/>
+      <circle cx="320" cy="818" r="12" fill="#ffd36b"/><circle cx="380" cy="808" r="13" fill="#c597e8"/>
+    </g>
+  </g>
+</svg>

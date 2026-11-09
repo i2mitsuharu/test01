@@ -1,0 +1,239 @@
+/* =========================================================
+   色・余白などのデザイン設定はここ（:root）だけを変えればOK
+   ========================================================= */
+:root {
+  --color-bg: #ffffff;
+  --color-bg-alt: #f5f6f8;
+  --color-text: #1f2328;
+  --color-muted: #59636e;
+  --color-border: #d8dee4;
+  --color-accent: #0b6bcb;
+  --color-accent-text: #ffffff;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --radius: 10px;
+  --container: 960px;
+  --space: 1rem;
+
+  /* 背景画像：差し替えるときはここのファイル名だけ変えればOK */
+  --bg-hero: url("../img/bg/hero.svg");
+  --bg-about: url("../img/bg/about.svg");
+  --bg-works: url("../img/bg/works.svg");
+  --bg-services: url("../img/bg/services.svg");
+  --bg-contact: url("../img/bg/contact.svg");
+
+  /* 背景画像の上にかける色の濃さ（文字を読みやすくするため） */
+  --overlay-strong: 92%;
+  --overlay-soft: 30%;
+  --overlay-section: 86%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f1216;
+    --color-bg-alt: #171b21;
+    --color-text: #e6e8eb;
+    --color-muted: #9aa4ae;
+    --color-border: #2c333b;
+    --color-accent: #4c9eea;
+    --color-accent-text: #0f1216;
+  }
+}
+
+/* ---------- ベース ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  line-height: 1.8;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+a { color: var(--color-accent); }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { line-height: 1.35; }
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 calc(var(--space) * 1.25);
+}
+
+/* ---------- ヘッダー ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+}
+.logo { font-weight: 700; color: var(--color-text); text-decoration: none; }
+.nav { display: flex; gap: calc(var(--space) * 1.25); flex-wrap: wrap; }
+.nav a { color: var(--color-muted); text-decoration: none; font-size: 0.95rem; }
+.nav a:hover { color: var(--color-text); }
+
+/* ---------- ヒーロー ---------- */
+.hero {
+  /* 画像（16:9）の全体が見えるよう、画面幅に合わせて高さを確保 */
+  min-height: clamp(520px, 56vw, 760px);
+  display: flex;
+  align-items: center;
+  padding: calc(var(--space) * 5) 0;
+  /* 左側（文字のある側）は濃く、右側は絵が見えるように薄く */
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--color-bg) var(--overlay-strong), transparent) 0%,
+      color-mix(in srgb, var(--color-bg) 75%, transparent) 45%,
+      color-mix(in srgb, var(--color-bg) var(--overlay-soft), transparent) 100%),
+    var(--bg-hero) center bottom / cover no-repeat;
+}
+@media (max-width: 719px) {
+  /* スマホでは文字が画面いっぱいになるので全体を均一に覆う */
+  .hero {
+    background:
+      linear-gradient(color-mix(in srgb, var(--color-bg) 82%, transparent), color-mix(in srgb, var(--color-bg) 82%, transparent)),
+      var(--bg-hero) 70% center / cover no-repeat;
+  }
+}
+.eyebrow {
+  margin: 0;
+  color: var(--color-accent);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+.hero .container { width: 100%; }
+.hero h1 { font-size: clamp(1.9rem, 5vw, 3rem); margin: 0.4em 0; }
+.lead { color: var(--color-muted); font-size: 1.05rem; max-width: 40em; }
+
+/* ---------- ボタン ---------- */
+.actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 600;
+  background: var(--color-bg);
+  cursor: pointer;
+  font: inherit;
+}
+.btn:hover { border-color: var(--color-accent); }
+.btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* ---------- セクション共通 ---------- */
+.section { padding: calc(var(--space) * 4.5) 0; }
+.section-alt { background: var(--color-bg-alt); }
+
+/* セクション背景画像：HTML側で style="--section-bg: var(--bg-xxx)" を指定 */
+.section-bg {
+  --section-overlay: color-mix(in srgb, var(--color-bg) var(--overlay-section), transparent);
+  background:
+    linear-gradient(var(--section-overlay), var(--section-overlay)),
+    var(--section-bg) center / cover no-repeat;
+}
+.section-bg.section-alt {
+  --section-overlay: color-mix(in srgb, var(--color-bg-alt) var(--overlay-section), transparent);
+}
+.section h2 { font-size: 1.75rem; margin: 0 0 1rem; }
+.section-lead { color: var(--color-muted); margin-top: 0; }
+
+/* ---------- About ---------- */
+.about { display: grid; gap: calc(var(--space) * 2); grid-template-columns: 1fr; }
+@media (min-width: 720px) { .about { grid-template-columns: 3fr 2fr; } }
+.skills {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.skills dt { font-weight: 700; }
+.skills dd { margin: 0; color: var(--color-muted); }
+
+/* ---------- Works ---------- */
+.filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.5rem 0; }
+.filter {
+  padding: 0.25rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.filter[aria-pressed="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.works {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: calc(var(--space) * 1.25);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.work {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.work h3 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+.work-meta { margin: 0; color: var(--color-muted); font-size: 0.8rem; }
+.work-desc { flex: 1; margin: 0.75rem 0; }
+.tags { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tags li {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-bg-alt);
+  color: var(--color-muted);
+}
+.work-links { display: flex; gap: 1rem; flex-wrap: wrap; font-weight: 600; font-size: 0.9rem; }
+.work-empty { color: var(--color-muted); }
+
+/* ---------- Services ---------- */
+.services { display: grid; gap: calc(var(--space) * 1.25); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.service { padding: 1.25rem; border-left: 3px solid var(--color-accent); background: var(--color-bg-alt); border-radius: 0 var(--radius) var(--radius) 0; }
+.service h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.service p { margin: 0; color: var(--color-muted); }
+
+/* ---------- Contact ---------- */
+.contact { text-align: center; }
+.social { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; justify-content: center; gap: 1.5rem; }
+
+/* ---------- フッター ---------- */
+.site-footer { padding: 2rem 0; text-align: center; color: var(--color-muted); border-top: 1px solid var(--color-border); }
+
+/* ---------- アプリページ用（apps/ 以下で共通利用） ---------- */
+.app-page { padding: calc(var(--space) * 3) 0; }
+.back-link { display: inline-block; margin-bottom: 1rem; text-decoration: none; }
