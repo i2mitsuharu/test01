@@ -1,0 +1,20 @@
+[
+  {
+    "title": "シンプルタイマー",
+    "date": "2026-11",
+    "description": "ブラウザだけで動くポモドーロ風のタイマー。インストール不要ですぐに使えます。",
+    "tags": ["Web", "JavaScript"],
+    "links": [
+      { "label": "試してみる", "url": "apps/sample-timer/" }
+    ]
+  },
+  {
+    "title": "CSV整形スクリプト（例）",
+    "date": "2026-09",
+    "description": "複数のCSVファイルを結合し、列名をそろえて出力するPythonスクリプト。定型作業の時間を短縮します。",
+    "tags": ["Python", "自動化"],
+    "links": [
+      { "label": "GitHub", "url": "https://github.com/your-account/csv-tool" }
+    ]
+  }
+]

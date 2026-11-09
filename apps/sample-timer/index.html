@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>シンプルタイマー | Your Name</title>
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <!-- サイト共通のスタイルを使い回す -->
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    .timer { font-size: clamp(3rem, 15vw, 6rem); font-variant-numeric: tabular-nums; font-weight: 700; margin: 1rem 0; }
+    .presets { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+  </style>
+</head>
+<body>
+  <main class="app-page">
+    <div class="container" style="text-align:center">
+      <a class="back-link" href="../../#works">&larr; 作品一覧へ戻る</a>
+      <h1>シンプルタイマー</h1>
+      <div class="presets">
+        <button class="filter" type="button" data-min="5">5分</button>
+        <button class="filter" type="button" data-min="15">15分</button>
+        <button class="filter" type="button" data-min="25" aria-pressed="true">25分</button>
+      </div>
+      <p class="timer" id="display" aria-live="polite">25:00</p>
+      <div class="actions" style="justify-content:center">
+        <button class="btn btn-primary" type="button" id="toggle">スタート</button>
+        <button class="btn" type="button" id="reset">リセット</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const display = document.getElementById("display");
+    const toggle = document.getElementById("toggle");
+    const presets = document.querySelectorAll("[data-min]");
+    let total = 25 * 60, remaining = total, timerId = null;
+
+    const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    const draw = () => { display.textContent = fmt(remaining); document.title = `${fmt(remaining)} | シンプルタイマー`; };
+    const stop = () => { clearInterval(timerId); timerId = null; toggle.textContent = "スタート"; };
+
+    toggle.addEventListener("click", () => {
+      if (timerId) return stop();
+      if (remaining === 0) remaining = total;
+      toggle.textContent = "一時停止";
+      timerId = setInterval(() => {
+        remaining--;
+        draw();
+        if (remaining <= 0) { stop(); alert("時間になりました！"); }
+      }, 1000);
+    });
+
+    document.getElementById("reset").addEventListener("click", () => { stop(); remaining = total; draw(); });
+
+    presets.forEach((btn) => btn.addEventListener("click", () => {
+      presets.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      stop();
+      total = remaining = Number(btn.dataset.min) * 60;
+      draw();
+    }));
+  </script>
+</body>
+</html>

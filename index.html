@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Name | ソフトウェア開発者</title>
+  <meta name="description" content="ソフトウェア開発者 Your Name のポートフォリオ。自作プログラムの公開と、開発のご依頼を受け付けています。">
+  <meta property="og:title" content="Your Name | ソフトウェア開発者">
+  <meta property="og:description" content="自作プログラムの公開と、開発のご依頼を受け付けています。">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="./">Your Name</a>
+      <nav class="nav" aria-label="メインメニュー">
+        <a href="#about">About</a>
+        <a href="#works">Works</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ヒーロー：最初に目に入る一文。自分の強みを短く -->
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Software Developer</p>
+        <h1>小さく作って、<br>長く役立つソフトウェアを。</h1>
+        <p class="lead">Webアプリ・業務ツール・自動化スクリプトの開発をしています。<br>自作プログラムの公開と、開発のご相談を受け付けています。</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#works">作品を見る</a>
+          <a class="btn" href="#contact">相談する</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 自己紹介 -->
+    <section id="about" class="section">
+      <div class="container">
+        <h2>About</h2>
+        <div class="about">
+          <div class="about-text">
+            <p>はじめまして、Your Name です。○○の分野で△年、ソフトウェア開発に携わってきました。</p>
+            <p>「使う人が迷わないこと」と「あとから直しやすいこと」を大切にしています。現在は独立に向けて、個人での開発と受託の準備を進めています。</p>
+          </div>
+          <dl class="skills">
+            <dt>言語</dt><dd>JavaScript / TypeScript, Python</dd>
+            <dt>Web</dt><dd>HTML / CSS, React, Node.js</dd>
+            <dt>その他</dt><dd>Git, GitHub Actions, Linux</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作品一覧：data/works.json を編集すると自動で反映されます -->
+    <section id="works" class="section section-alt">
+      <div class="container">
+        <h2>Works</h2>
+        <p class="section-lead">自作のプログラムやツールです。ブラウザで動くものはそのまま試せます。</p>
+        <div class="filters" id="work-filters" role="group" aria-label="タグで絞り込み"></div>
+        <ul class="works" id="works-list">
+          <li class="work-empty">読み込み中…</li>
+        </ul>
+        <noscript><p>作品一覧の表示には JavaScript を有効にしてください。</p></noscript>
+      </div>
+    </section>
+
+    <!-- 提供できること：独立後の仕事につながるセクション -->
+    <section id="services" class="section">
+      <div class="container">
+        <h2>Services</h2>
+        <div class="services">
+          <article class="service">
+            <h3>Webサイト・Webアプリ開発</h3>
+            <p>小規模なサイトから、社内向けのWebツールまで。</p>
+          </article>
+          <article class="service">
+            <h3>業務の自動化</h3>
+            <p>Excel・CSV処理や定型作業をスクリプトで効率化します。</p>
+          </article>
+          <article class="service">
+            <h3>技術相談</h3>
+            <p>技術選定やコードレビュー、改善のご相談にのります。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 連絡先 -->
+    <section id="contact" class="section section-alt">
+      <div class="container contact">
+        <h2>Contact</h2>
+        <p>お仕事のご相談・ご依頼は、お気軽にご連絡ください。</p>
+        <a class="btn btn-primary" href="mailto:hello@example.com">hello@example.com</a>
+        <ul class="social">
+          <li><a href="https://github.com/your-account" rel="me">GitHub</a></li>
+          <li><a href="https://x.com/your-account" rel="me">X</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>&copy; <span id="year">2026</span> Your Name</small>
+    </div>
+  </footer>
+</body>
+</html>

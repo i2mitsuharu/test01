@@ -1,1 +1,90 @@
-# test01
+# ポートフォリオサイト
+
+自己紹介・作品（自作プログラム）・提供サービス・連絡先をまとめた、シンプルな個人サイトです。
+
+- **ビルド不要**：HTML / CSS / JavaScript だけで動きます（npm などのインストール不要）
+- **作品の追加は JSON を1か所編集するだけ**
+- **自作プログラムをそのまま置ける**（`apps/` 以下）
+- スマホ対応・ダークモード対応
+- GitHub Pages に自動公開（GitHub Actions）
+
+## フォルダ構成
+
+```
+.
+├── index.html            トップページ（自己紹介・Services・Contact の文章はここ）
+├── 404.html              ページが見つからないとき
+├── data/
+│   └── works.json        作品一覧のデータ ← 作品を追加するときはここだけ
+├── apps/
+│   └── sample-timer/     ブラウザで動く自作プログラムの例
+├── assets/
+│   ├── css/style.css     デザイン（色は先頭の :root で一括変更）
+│   ├── js/main.js        作品一覧の表示処理
+│   └── img/              画像・アイコン
+└── .github/workflows/pages.yml   自動公開の設定
+```
+
+## 手元で確認する
+
+`fetch` で JSON を読み込むため、ファイルを直接ダブルクリックするのではなく簡易サーバーで開いてください。
+
+```bash
+python3 -m http.server 8000
+# → http://localhost:8000 を開く
+```
+
+## よくある更新
+
+### 1. 自分の情報に書き換える
+
+`Your Name`、`hello@example.com`、`your-account` を自分のものに置き換えます。
+
+```bash
+grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.json .
+```
+
+### 2. 作品を追加する
+
+`data/works.json` に1件追加します。並び順は `date` の新しい順に自動で整列されます。
+
+```json
+{
+  "title": "作品名",
+  "date": "2026-12",
+  "description": "どんな課題を、どう解決したか を1〜2文で。",
+  "tags": ["Python", "自動化"],
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/your-account/repo" },
+    { "label": "試してみる", "url": "apps/my-app/" }
+  ]
+}
+```
+
+タグはボタンとして自動で表示され、絞り込みに使えます。
+
+### 3. ブラウザで動くプログラムを置く
+
+1. `apps/<アプリ名>/index.html` を作る（`apps/sample-timer/` をコピーすると楽です）
+2. `data/works.json` に `"url": "apps/<アプリ名>/"` のリンクを追加
+
+共通の見た目を使いたい場合は `../../assets/css/style.css` を読み込んでください。
+ダウンロード配布するもの（zip など）は `apps/<アプリ名>/` に置いてリンクすればOKです。
+
+### 4. 色を変える
+
+`assets/css/style.css` の先頭にある `--color-accent` などを変更します。ダークモード用の色はそのすぐ下にあります。
+
+## 公開する（GitHub Pages）
+
+1. GitHub のリポジトリで **Settings → Pages → Source** を **GitHub Actions** にする
+2. `main` ブランチに push すると自動で公開されます
+3. 独自ドメインを使う場合は Settings → Pages → Custom domain で設定します
+   （独立後は独自ドメインにしておくと、名刺や見積書に載せやすくなります）
+
+## 独立に向けて今後足すとよいもの
+
+- 作品ごとの詳細ページ（課題 → 工夫 → 成果 を書くと依頼者に伝わりやすい）
+- 料金の目安・制作の流れ
+- お問い合わせフォーム（Formspree / Google フォームなど、サーバー不要のもの）
+- ブログ・技術メモ（量が増えてきたら Astro や Eleventy などの静的サイトジェネレーターへの移行を検討）
