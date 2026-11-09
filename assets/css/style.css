@@ -14,6 +14,18 @@
   --radius: 10px;
   --container: 960px;
   --space: 1rem;
+
+  /* 背景画像：差し替えるときはここのファイル名だけ変えればOK */
+  --bg-hero: url("../img/bg/hero.svg");
+  --bg-about: url("../img/bg/about.svg");
+  --bg-works: url("../img/bg/works.svg");
+  --bg-services: url("../img/bg/services.svg");
+  --bg-contact: url("../img/bg/contact.svg");
+
+  /* 背景画像の上にかける色の濃さ（文字を読みやすくするため） */
+  --overlay-strong: 92%;
+  --overlay-soft: 30%;
+  --overlay-section: 86%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -74,7 +86,28 @@ h1, h2, h3 { line-height: 1.35; }
 .nav a:hover { color: var(--color-text); }
 
 /* ---------- ヒーロー ---------- */
-.hero { padding: calc(var(--space) * 6) 0 calc(var(--space) * 5); }
+.hero {
+  /* 画像（16:9）の全体が見えるよう、画面幅に合わせて高さを確保 */
+  min-height: clamp(520px, 56vw, 760px);
+  display: flex;
+  align-items: center;
+  padding: calc(var(--space) * 5) 0;
+  /* 左側（文字のある側）は濃く、右側は絵が見えるように薄く */
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--color-bg) var(--overlay-strong), transparent) 0%,
+      color-mix(in srgb, var(--color-bg) 75%, transparent) 45%,
+      color-mix(in srgb, var(--color-bg) var(--overlay-soft), transparent) 100%),
+    var(--bg-hero) center bottom / cover no-repeat;
+}
+@media (max-width: 719px) {
+  /* スマホでは文字が画面いっぱいになるので全体を均一に覆う */
+  .hero {
+    background:
+      linear-gradient(color-mix(in srgb, var(--color-bg) 82%, transparent), color-mix(in srgb, var(--color-bg) 82%, transparent)),
+      var(--bg-hero) 70% center / cover no-repeat;
+  }
+}
 .eyebrow {
   margin: 0;
   color: var(--color-accent);
@@ -83,6 +116,7 @@ h1, h2, h3 { line-height: 1.35; }
   text-transform: uppercase;
   font-size: 0.85rem;
 }
+.hero .container { width: 100%; }
 .hero h1 { font-size: clamp(1.9rem, 5vw, 3rem); margin: 0.4em 0; }
 .lead { color: var(--color-muted); font-size: 1.05rem; max-width: 40em; }
 
@@ -110,6 +144,17 @@ h1, h2, h3 { line-height: 1.35; }
 /* ---------- セクション共通 ---------- */
 .section { padding: calc(var(--space) * 4.5) 0; }
 .section-alt { background: var(--color-bg-alt); }
+
+/* セクション背景画像：HTML側で style="--section-bg: var(--bg-xxx)" を指定 */
+.section-bg {
+  --section-overlay: color-mix(in srgb, var(--color-bg) var(--overlay-section), transparent);
+  background:
+    linear-gradient(var(--section-overlay), var(--section-overlay)),
+    var(--section-bg) center / cover no-repeat;
+}
+.section-bg.section-alt {
+  --section-overlay: color-mix(in srgb, var(--color-bg-alt) var(--overlay-section), transparent);
+}
 .section h2 { font-size: 1.75rem; margin: 0 0 1rem; }
 .section-lead { color: var(--color-muted); margin-top: 0; }
 

@@ -21,7 +21,9 @@
 ├── assets/
 │   ├── css/style.css     デザイン（色は先頭の :root で一括変更）
 │   ├── js/main.js        作品一覧の表示処理
-│   └── img/              画像・アイコン
+│   └── img/
+│       ├── favicon.svg   ブラウザのタブに出るアイコン
+│       └── bg/           背景画像（hero / about / works / services / contact）
 └── .github/workflows/pages.yml   自動公開の設定
 ```
 
@@ -74,6 +76,22 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 ### 4. 色を変える
 
 `assets/css/style.css` の先頭にある `--color-accent` などを変更します。ダークモード用の色はそのすぐ下にあります。
+
+### 5. 背景画像を差し替える
+
+背景画像は `assets/img/bg/` にあります（建設・建築・ガーデニング・ジョギング・水泳をテーマにしたSVGイラスト）。
+
+| ファイル | 使われている場所 | テーマ |
+| --- | --- | --- |
+| `hero.svg` | ページ上部（ヘッダー下の大きな領域） | 街・クレーン・ジョギングコース・池・花壇 |
+| `about.svg` | About | 建築の設計図 |
+| `works.svg` | Works | 建設現場（クレーン・足場） |
+| `services.svg` | Services | ガーデニング |
+| `contact.svg` | Contact | プール・陸上トラック |
+
+- **写真に変えたいとき**：画像を `assets/img/bg/` に置き、`assets/css/style.css` 先頭の `--bg-hero` などのファイル名を書き換えます（例：`url("../img/bg/hero.jpg")`）。写真は横1600px程度・JPEG/WebPで300KB以下が目安です。
+- **画像を濃く／薄く見せたいとき**：同じく先頭の `--overlay-section`（大きいほど画像が薄くなる）を調整します。
+- **あるセクションだけ画像をなくしたいとき**：`index.html` の該当 `<section>` から `section-bg` と `style="..."` を消します。
 
 ## 公開する（GitHub Pages）
 

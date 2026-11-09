@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Services：ガーデニング -->
+  <rect width="1600" height="900" fill="#eef6e8"/>
+  <path d="M0 720C300 690 600 700 900 720S1400 730 1600 700V900H0Z" fill="#c7e1b6"/>
+  <!-- 葉っぱのつる（左上） -->
+  <g fill="#7db86a">
+    <path d="M0 120C120 140 220 100 320 40" stroke="#5d9a50" stroke-width="5" fill="none"/>
+    <ellipse cx="80" cy="120" rx="34" ry="14" transform="rotate(-20 80 120)"/>
+    <ellipse cx="170" cy="112" rx="34" ry="14" transform="rotate(-40 170 112)"/>
+    <ellipse cx="250" cy="80" rx="34" ry="14" transform="rotate(-50 250 80)"/>
+    <ellipse cx="120" cy="150" rx="30" ry="12" transform="rotate(20 120 150)"/>
+    <ellipse cx="220" cy="128" rx="30" ry="12" transform="rotate(10 220 128)"/>
+  </g>
+  <!-- 植木鉢 -->
+  <g transform="translate(1180 720)">
+    <path d="M-70 0h140l-20 110h-100Z" fill="#c57a4e"/><rect x="-80" y="-14" width="160" height="22" rx="4" fill="#d48a5c"/>
+    <path d="M0 -14V-200" stroke="#4f8a43" stroke-width="6"/>
+    <g fill="#6aa65a">
+      <ellipse cx="-40" cy="-90" rx="44" ry="18" transform="rotate(30 -40 -90)"/>
+      <ellipse cx="40" cy="-130" rx="44" ry="18" transform="rotate(-30 40 -130)"/>
+      <ellipse cx="-36" cy="-170" rx="38" ry="15" transform="rotate(35 -36 -170)"/>
+    </g>
+    <g transform="translate(0 -214)"><circle r="18" fill="#ffd36b"/>
+      <g fill="#f28c8c"><circle cx="0" cy="-30" r="16"/><circle cx="28" cy="-10" r="16"/><circle cx="18" cy="24" r="16"/><circle cx="-18" cy="24" r="16"/><circle cx="-28" cy="-10" r="16"/></g>
+      <circle r="14" fill="#ffd36b"/></g>
+  </g>
+  <!-- じょうろ -->
+  <g transform="translate(1420 640)" fill="#6fa8c9">
+    <rect x="-60" y="-50" width="110" height="90" rx="12"/>
+    <path d="M50 -30L130 -90l12 14L60 0Z"/><path d="M128 -100l30 -6 -4 30Z"/>
+    <path d="M-60 -36a40 40 0 0 0 0 60" fill="none" stroke="#6fa8c9" stroke-width="12"/>
+    <path d="M-40 -50a40 30 0 0 1 70 0" fill="none" stroke="#6fa8c9" stroke-width="10"/>
+  </g>
+  <g stroke="#6fa8c9" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M1570 560l14 30M1560 580l10 30M1585 570l12 28"/></g>
+  <!-- 花畑 -->
+  <g stroke="#4f8a43" stroke-width="4"><path d="M120 760v-60M200 770v-80M280 760v-50M360 770v-70M440 760v-55M520 770v-65"/></g>
+  <g><circle cx="120" cy="696" r="16" fill="#f28c8c"/><circle cx="200" cy="686" r="18" fill="#ffd36b"/><circle cx="280" cy="706" r="14" fill="#c597e8"/>
+     <circle cx="360" cy="696" r="17" fill="#f28c8c"/><circle cx="440" cy="702" r="15" fill="#ffd36b"/><circle cx="520" cy="700" r="16" fill="#c597e8"/></g>
+  <!-- スコップ -->
+  <g transform="translate(760 760) rotate(-25)"><rect x="-6" y="-160" width="12" height="120" fill="#9b7653"/><rect x="-22" y="-180" width="44" height="22" rx="8" fill="#9b7653"/><path d="M-30 -42h60v40a30 30 0 0 1 -60 0Z" fill="#8c9aa6"/></g>
+</svg>
