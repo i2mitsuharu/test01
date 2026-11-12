@@ -108,3 +108,55 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus { outline: 2px solid var(--app-accent); outline-offset: -1px; }
 textarea { resize: vertical; min-height: 3.2em; }
 .inline { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+/* 明細エディタ */
+.items-tools { margin-bottom: 0.5rem; }
+.items-tools .hint { flex: 1 1 320px; margin: 0; }
+.section-card { border: 1px solid var(--app-border); border-radius: 8px; padding: 0.6rem; margin-bottom: 1rem; }
+.section-bar { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: center; margin-bottom: 0.4rem; }
+.section-no { font-weight: 700; min-width: 1.5em; text-align: center; }
+.section-name { font-weight: 600; flex: 1 1 200px; }
+.section-note { flex: 1 1 160px; }
+.section-sub { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.section-ops { display: flex; gap: 0.25rem; }
+.table-scroll { overflow-x: auto; }
+.edit-table { border-collapse: collapse; width: 100%; min-width: 980px; font-size: 0.9rem; }
+.edit-table th { font-size: 0.8rem; font-weight: 600; color: var(--app-muted); text-align: center; padding: 0.25rem; border-bottom: 1px solid var(--app-border); }
+.edit-table td { padding: 0.2rem; border-bottom: 1px solid var(--app-border); vertical-align: middle; }
+.edit-table input { width: 100%; }
+.edit-table .no { text-align: center; color: var(--app-muted); width: 3.2em; font-size: 0.8rem; }
+.edit-table .c-name { width: 20%; }
+.edit-table .c-spec { width: 20%; }
+.edit-table .c-qty { width: 7em; }
+.edit-table .c-unit { width: 5em; }
+.edit-table .c-price { width: 8em; }
+.edit-table .c-amount { width: 9em; }
+.edit-table .c-note { width: 10%; }
+.edit-table .c-ops { white-space: nowrap; width: 1%; }
+.edit-table .num, .edit-table .num input, .expense-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.edit-table .c-amount { padding-right: 0.5rem; }
+.section-card > .btn { margin-top: 0.4rem; }
+
+.expense-row { display: grid; grid-template-columns: 1fr 5em auto auto; gap: 0.3rem; align-items: center; margin-bottom: 0.6rem; }
+.expense-row [data-xfield="name"] { grid-column: 1 / -1; }
+
+/* 画面下に固定する合計 */
+.totals-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  justify-content: flex-end;
+  padding: 0.55rem 1rem;
+  background: var(--app-panel);
+  border-top: 2px solid var(--app-accent);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.totals-bar b { font-size: 0.95rem; }
+.totals-bar .grand b { font-size: 1.15rem; color: var(--app-accent); }
+
+@media print {
+  #panel-preview { display: block !important; }
+}

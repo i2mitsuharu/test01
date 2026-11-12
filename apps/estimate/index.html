@@ -24,16 +24,84 @@
   </header>
 
   <nav class="tabs no-print" role="tablist" aria-label="画面の切り替え">
-    <button class="tab" type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="true">見積書</button>
+    <button class="tab" type="button" role="tab" id="tab-meta" aria-controls="panel-meta">① 見積情報</button>
+    <button class="tab" type="button" role="tab" id="tab-items" aria-controls="panel-items">② 明細・金額</button>
+    <button class="tab" type="button" role="tab" id="tab-preview" aria-controls="panel-preview">③ 見積書</button>
   </nav>
 
   <main>
-    <section class="panel preview" id="panel-preview" role="tabpanel" aria-labelledby="tab-preview">
+    <!-- 見積情報 -->
+    <section class="panel no-print" id="panel-meta" role="tabpanel" aria-labelledby="tab-meta" hidden>
+      <form class="form-grid" id="meta-form" autocomplete="off" onsubmit="return false">
+        <fieldset>
+          <legend>宛先・番号</legend>
+          <label class="field">宛先（会社名・氏名）<input data-bind="meta.client.name"></label>
+          <label class="field">敬称
+            <select data-bind="meta.client.honorific"><option>御中</option><option>様</option><option>殿</option></select>
+          </label>
+          <label class="field">見積番号<input data-bind="meta.number"></label>
+          <label class="field">発行日<input type="date" data-bind="meta.date"></label>
+          <label class="field">見積有効期限<input type="date" data-bind="meta.validUntil"></label>
+        </fieldset>
+        <fieldset>
+          <legend>工事概要</legend>
+          <label class="field">工事名称<input data-bind="meta.project.name"></label>
+          <label class="field">工事場所<input data-bind="meta.project.location"></label>
+          <label class="field">工期<input data-bind="meta.project.period" placeholder="例：2027年1月10日 〜 2027年2月28日"></label>
+          <label class="field">支払条件<input data-bind="meta.paymentTerms"></label>
+          <label class="field">備考<textarea data-bind="meta.notes" rows="3"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>発行者（自社）</legend>
+          <label class="field">会社名<input data-bind="meta.issuer.company"></label>
+          <label class="field">代表者<input data-bind="meta.issuer.representative"></label>
+          <label class="field">住所<textarea data-bind="meta.issuer.address" rows="2"></textarea></label>
+          <label class="field">電話番号<input data-bind="meta.issuer.tel"></label>
+          <label class="field">メール<input data-bind="meta.issuer.email"></label>
+          <label class="field">適格請求書発行事業者 登録番号<input data-bind="meta.issuer.registrationNo" placeholder="T + 13桁"></label>
+          <label class="field">担当者<input data-bind="meta.issuer.person"></label>
+        </fieldset>
+        <fieldset>
+          <legend>計算条件</legend>
+          <label class="field">消費税率（%）<input data-bind="settings.taxRate" data-type="number" inputmode="decimal"></label>
+          <label class="field">明細金額の円未満
+            <select data-bind="settings.rounding"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select>
+          </label>
+          <label class="field">消費税の円未満
+            <select data-bind="settings.taxRounding"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select>
+          </label>
+          <label class="field">出精値引き（円・税抜）<input data-bind="settings.discount" data-type="number" inputmode="numeric"></label>
+          <p class="field">諸経費</p>
+          <div id="expenses"></div>
+          <button class="btn btn-small" type="button" id="expense-add">＋ 諸経費を追加</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- 明細・金額 -->
+    <section class="panel no-print" id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden>
+      <div class="inline items-tools">
+        <p class="hint">工種ごとに名称・数量・単位・単価を入力すると、金額（数量×単価）と合計が自動で計算されます。数量・単価の欄で Enter を押すと次の行へ移ります。</p>
+        <button class="btn btn-small" type="button" id="btn-csv-export">明細を CSV で書き出す</button>
+        <label class="btn btn-small" for="csv-import">明細 CSV を読み込む</label>
+        <input type="file" id="csv-import" accept=".csv,text/csv" hidden>
+      </div>
+      <div id="items-editor"></div>
+      <datalist id="unit-list">
+        <option value="m"><option value="m2"><option value="m3"><option value="箇所"><option value="本"><option value="枚">
+        <option value="台"><option value="個"><option value="組"><option value="式"><option value="t"><option value="kg"><option value="人工">
+      </datalist>
+    </section>
+
+    <!-- 見積書 -->
+    <section class="panel preview" id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" hidden>
       <p class="hint no-print">「PDF / 印刷」で、印刷画面の送信先を「PDFに保存」にするとPDFになります（用紙 A4 縦・余白「デフォルト」・「背景のグラフィック」をオン）。</p>
       <div class="sheet-scroll">
         <div class="sheet" id="sheet"></div>
       </div>
     </section>
   </main>
+
+  <div class="totals-bar no-print" id="totals" aria-live="polite"></div>
 </body>
 </html>

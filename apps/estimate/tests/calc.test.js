@@ -63,3 +63,29 @@ test("見積書の HTML は入力値をエスケープする", () => {
   assert.ok(!html.includes("<script>"));
   assert.ok(html.includes("御 見 積 書"));
 });
+
+import { parseCSV, toCSV, rowsToObjects, ITEM_COLUMNS } from "../js/csv.js";
+import { importItemRows, inputNumber } from "../js/editor.js";
+
+test("CSV の読み書き（引用符・カンマ・改行）", () => {
+  const rows = [["名称", "規格"], ["石膏ボード", 't12.5, "準不燃"'], ["複数行", "1行目\n2行目"]];
+  const text = toCSV(rows);
+  assert.ok(text.startsWith("﻿"));
+  assert.deepEqual(parseCSV(text), rows);
+});
+
+test("明細 CSV を工種ごとに取り込む（見出しの別名を受け付ける）", () => {
+  const recs = rowsToObjects(parseCSV("種目,品名,摘要,数量,単位,単価\n内装,幅木,H60,\"1,200\",m,780\n内装,天井,,10,m2,\n塗装,EP,,5,m2,1250"), ITEM_COLUMNS);
+  const secs = importItemRows(recs, [], { replace: true });
+  assert.deepEqual(secs.map((s) => [s.name, s.items.length]), [["内装", 2], ["塗装", 1]]);
+  assert.equal(secs[0].items[0].qty, 1200);
+  assert.equal(secs[0].items[1].unitPrice, "");
+  const appended = importItemRows(recs, secs, { replace: false });
+  assert.equal(appended[0].items.length, 4);
+});
+
+test("入力欄の数値", () => {
+  assert.equal(inputNumber(""), "");
+  assert.equal(inputNumber("  "), "");
+  assert.equal(inputNumber("1,500"), 1500);
+});
