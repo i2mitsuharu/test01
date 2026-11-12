@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>建築見積アプリ | Your Name</title>
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/sheet.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="app-header no-print">
+    <a class="back-link" href="../../#works">&larr; 作品一覧</a>
+    <h1>建築見積アプリ</h1>
+    <div class="toolbar">
+      <button class="btn" type="button" id="btn-new">新規</button>
+      <button class="btn" type="button" id="btn-sample">サンプルを読み込む</button>
+      <label class="btn" for="file-open">ファイルを開く</label>
+      <input type="file" id="file-open" accept=".json,application/json" hidden>
+      <button class="btn" type="button" id="btn-save">保存（JSON）</button>
+      <button class="btn btn-primary" type="button" id="btn-print">PDF / 印刷</button>
+    </div>
+  </header>
+
+  <nav class="tabs no-print" role="tablist" aria-label="画面の切り替え">
+    <button class="tab" type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="true">見積書</button>
+  </nav>
+
+  <main>
+    <section class="panel preview" id="panel-preview" role="tabpanel" aria-labelledby="tab-preview">
+      <p class="hint no-print">「PDF / 印刷」で、印刷画面の送信先を「PDFに保存」にするとPDFになります（用紙 A4 縦・余白「デフォルト」・「背景のグラフィック」をオン）。</p>
+      <div class="sheet-scroll">
+        <div class="sheet" id="sheet"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

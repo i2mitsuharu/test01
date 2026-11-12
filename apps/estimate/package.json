@@ -1,0 +1,9 @@
+{
+  "name": "estimate-app",
+  "private": true,
+  "type": "module",
+  "description": "ブラウザだけで動く建築見積アプリ。テスト実行用の設定のみ（ビルド・依存パッケージなし）",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
