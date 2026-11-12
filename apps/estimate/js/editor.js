@@ -39,7 +39,7 @@ function itemRow(it, s, i) {
       ${cell("spec", "c-spec")}
       ${cell("qty", "c-qty num", 'inputmode="decimal"')}
       ${cell("unit", "c-unit", 'list="unit-list"')}
-      ${cell("unitPrice", "c-price num", 'inputmode="numeric"')}
+      <td class="c-price num"><input data-field="unitPrice" value="${esc(it.unitPrice)}" aria-label="unitPrice" inputmode="numeric"><span class="ref-slot"></span></td>
       <td class="c-amount num" data-out="amount-${s}-${i}"></td>
       ${cell("note", "c-note")}
       <td class="c-ops">
@@ -87,7 +87,8 @@ const move = (arr, from, to) => {
  * 明細エディタを root に取り付ける。
  * ctx.state()   … 現在の見積データ
  * ctx.changed() … データが変わったことを知らせる（見積書の再描画・保存）
- * ctx.decorateRow?(tr, item) … 行ごとの追加表示（④ 単価推定で使う）
+ * ctx.decorateRow?(tr, item, s, i) … 行ごとの追加表示（④ 単価推定で使う）
+ * ctx.onItemEdit?(tr, item, field)  … 明細の文字入力のたびに呼ばれる（④ 単価推定で使う）
  */
 export function mountItemsEditor(root, totalsEl, ctx) {
   function render() {
@@ -135,6 +136,7 @@ export function mountItemsEditor(root, totalsEl, ctx) {
       const i = Number(el.closest("tr").dataset.i);
       const f = el.dataset.field;
       st.sections[s].items[i][f] = f === "qty" || f === "unitPrice" ? inputNumber(el.value) : el.value;
+      ctx.onItemEdit?.(el.closest("tr"), st.sections[s].items[i], f);
     } else return;
     updateTotals();
     ctx.changed();

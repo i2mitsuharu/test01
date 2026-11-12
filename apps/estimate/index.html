@@ -27,6 +27,7 @@
     <button class="tab" type="button" role="tab" id="tab-meta" aria-controls="panel-meta">① 見積情報</button>
     <button class="tab" type="button" role="tab" id="tab-items" aria-controls="panel-items">② 明細・金額</button>
     <button class="tab" type="button" role="tab" id="tab-preview" aria-controls="panel-preview">③ 見積書</button>
+    <button class="tab" type="button" role="tab" id="tab-prices" aria-controls="panel-prices">単価表</button>
   </nav>
 
   <main>
@@ -86,11 +87,38 @@
         <label class="btn btn-small" for="csv-import">明細 CSV を読み込む</label>
         <input type="file" id="csv-import" accept=".csv,text/csv" hidden>
       </div>
+      <div class="estimate-tools">
+        <strong>単価の推定</strong>
+        <button class="btn btn-small btn-primary" type="button" id="btn-estimate-empty">空欄の単価を単価表から推定</button>
+        <button class="btn btn-small" type="button" id="btn-estimate-all">すべての単価を推定し直す</button>
+        <span class="hint" id="estimate-result">名称・規格・単位が近い項目を「単価表」タブの表から探します。各行の「候補」からも選べます。</span>
+      </div>
       <div id="items-editor"></div>
       <datalist id="unit-list">
         <option value="m"><option value="m2"><option value="m3"><option value="箇所"><option value="本"><option value="枚">
         <option value="台"><option value="個"><option value="組"><option value="式"><option value="t"><option value="kg"><option value="人工">
       </datalist>
+    </section>
+
+    <!-- 単価表 -->
+    <section class="panel no-print" id="panel-prices" role="tabpanel" aria-labelledby="tab-prices" hidden>
+      <div class="inline">
+        <label class="btn btn-small btn-primary" for="price-import">単価表 CSV を読み込む</label>
+        <input type="file" id="price-import" accept=".csv,text/csv" hidden>
+        <button class="btn btn-small" type="button" id="price-sample">サンプル単価表を読み込む</button>
+        <button class="btn btn-small" type="button" id="price-export">CSV で書き出す</button>
+        <button class="btn btn-small btn-danger" type="button" id="price-clear">すべて削除</button>
+        <input type="search" id="price-filter" placeholder="名称・コード・別名で絞り込み" aria-label="単価表の絞り込み">
+        <span class="hint" id="price-count"></span>
+      </div>
+      <p class="hint">CSV の1行目は見出しにします：<code>コード, 工種, 名称, 規格・仕様, 単位, 単価, 別名, 出典, 更新日</code>（必須は名称・単位・単価）。「別名」に <code>|</code> 区切りで呼び名を書いておくと（例：<code>LGS壁下地|軽天壁</code>）、推定で見つかりやすくなります。単価表はこのブラウザに保存され、見積を新規作成しても残ります。</p>
+      <p class="notice">サンプル単価表の金額は動作確認用の架空の値です。実際の見積には、自社の実績単価や購入した物価資料の単価を使ってください。</p>
+      <div class="table-scroll">
+        <table class="price-table">
+          <thead><tr><th>コード</th><th>工種</th><th>名称</th><th>規格・仕様</th><th>単位</th><th>単価（円）</th><th>別名</th><th>出典・更新日</th></tr></thead>
+          <tbody id="price-list"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 見積書 -->

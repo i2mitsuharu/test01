@@ -6,6 +6,7 @@ import { mountItemsEditor, importItemRows } from "./editor.js";
 import { mountMetaForm } from "./metaform.js";
 import { parseCSV, toCSV, rowsToObjects, ITEM_COLUMNS } from "./csv.js";
 import { calcEstimate } from "./calc.js";
+import { mountPricing } from "./pricing.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -29,9 +30,12 @@ function changed({ totals = false } = {}) {
   }, 250);
 }
 
-const ctx = { state: () => state, changed };
+const ctx = { state: () => state, changed, rerenderItems: () => items.render() };
 const items = mountItemsEditor($("#items-editor"), $("#totals"), ctx);
 const meta = mountMetaForm($("#meta-form"), ctx);
+const pricing = mountPricing({ panel: $("#panel-prices"), itemsTools: $("#panel-items") }, ctx);
+ctx.decorateRow = pricing.decorateRow;
+ctx.onItemEdit = pricing.onItemEdit;
 
 /** 見積データを丸ごと入れ替える */
 function setEstimate(data) {

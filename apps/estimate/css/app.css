@@ -128,8 +128,8 @@ textarea { resize: vertical; min-height: 3.2em; }
 .edit-table .c-name { width: 20%; }
 .edit-table .c-spec { width: 20%; }
 .edit-table .c-qty { width: 7em; }
-.edit-table .c-unit { width: 5em; }
-.edit-table .c-price { width: 8em; }
+.edit-table .c-unit { width: 5em; min-width: 4.5em; }
+.edit-table .c-price { width: 9em; min-width: 8em; }
 .edit-table .c-amount { width: 9em; }
 .edit-table .c-note { width: 10%; }
 .edit-table .c-ops { white-space: nowrap; width: 1%; }
@@ -160,3 +160,37 @@ textarea { resize: vertical; min-height: 3.2em; }
 @media print {
   #panel-preview { display: block !important; }
 }
+
+/* ④ 単価の推定 */
+.estimate-tools { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: center; padding: 0.5rem 0.7rem; margin-bottom: 0.8rem; border: 1px dashed var(--app-accent); border-radius: 8px; }
+.estimate-tools .hint { margin: 0; }
+.edit-table tr.needs-price > td { background: var(--app-warn-bg); }
+.price-slot { display: inline-flex; gap: 0.25rem; align-items: center; margin-right: 0.25rem; }
+.ref-slot { display: block; text-align: right; line-height: 1.2; }
+.ref-slot:empty { display: none; }
+.price-ref { display: inline-block; margin-top: 0.15rem; font-size: 0.7rem; color: var(--app-ok); border: 1px solid currentColor; border-radius: 4px; padding: 0 0.3rem; white-space: nowrap; }
+.cand-row td { background: var(--app-bg); }
+.cands { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.3rem 0; }
+.cand {
+  font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 3.5em 1fr auto; gap: 0.6rem; align-items: center;
+  padding: 0.3rem 0.5rem; border: 1px solid var(--app-border); border-radius: 6px;
+  background: var(--app-panel); color: var(--app-text);
+}
+.cand:hover { border-color: var(--app-accent); }
+.cand small { color: var(--app-muted); }
+.cand-score { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.cand-高 { color: var(--app-ok); }
+.cand-中 { color: var(--app-accent); }
+.cand-低 { color: var(--app-muted); }
+.cand-price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.warn { color: #cf222e; font-style: normal; font-size: 0.8rem; }
+
+.price-table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 0.85rem; margin-top: 0.5rem; }
+.price-table th { text-align: left; font-size: 0.8rem; color: var(--app-muted); border-bottom: 2px solid var(--app-border); padding: 0.3rem; }
+.price-table td { border-bottom: 1px solid var(--app-border); padding: 0.3rem; vertical-align: top; }
+.price-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.price-table .small { font-size: 0.75rem; color: var(--app-muted); }
+.price-table .empty { text-align: center; color: var(--app-muted); padding: 1.5rem; }
+#price-filter { min-width: 14em; }
+code { font-size: 0.85em; background: var(--app-bg); padding: 0 0.25em; border-radius: 3px; }

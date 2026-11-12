@@ -26,6 +26,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check works.json is valid JSON
         run: python3 -m json.tool data/works.json > /dev/null
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test estimate app
+        run: cd apps/estimate && npm test
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
