@@ -107,6 +107,17 @@ apps/estimate/
 └── tests/              単体テスト
 ```
 
+## 自分だけで確認する（GitHub Codespaces）
+
+リポジトリは非公開のまま、自分だけがブラウザで開けます（GitHub Pages は非公開リポジトリでもサイトが一般公開されるため使いません）。
+
+1. GitHub のリポジトリページで、ブランチを `claude/construction-estimate-app-b08w98` に切り替える
+2. **Code → Codespaces → Create codespace on …** を押す（`.devcontainer/` の設定で自動的にサーバーが起動します）
+3. 下部の **PORTS** タブでポート 8000 の地球儀アイコン（Open in Browser）を押し、開いた URL の末尾に `/apps/estimate/` を付ける
+4. ポートの Visibility が **Private** であることを確認する（Private のままなら、自分の GitHub アカウントでログインしたときだけ見られます）
+
+使い終わったら Codespace を停止してください（無料枠は月あたりの利用時間に上限があります）。
+
 ## 手元で動かす・テストする
 
 ```bash

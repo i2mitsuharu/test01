@@ -1,0 +1,15 @@
+{
+  // GitHub Codespaces で開くと、サイト全体を簡易サーバー（ポート 8000）で表示します。
+  // ポートの公開範囲は標準で「Private」なので、自分の GitHub アカウントでログインした人だけが見られます。
+  // 見積アプリ：転送された URL の末尾に /apps/estimate/ を付けて開く
+  "name": "test01（ポートフォリオ・見積アプリ）",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "サイト（見積アプリは /apps/estimate/）",
+      "onAutoForward": "notify"
+    }
+  },
+  "postStartCommand": "nohup python3 -m http.server 8000 > /tmp/http-server.log 2>&1 &"
+}
