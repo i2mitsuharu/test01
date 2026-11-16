@@ -4,6 +4,7 @@ import { parseCSV, toCSV, rowsToObjects } from "./csv.js";
 import { formatYen } from "./calc.js";
 import { esc } from "./sheet.js";
 import { download } from "./store.js";
+import { LABOR_CSV, MATERIALS_CSV, parseLaborCSV, prefecturesOf, laborToEntries, materialsToEntries, mergeEntries } from "./public-prices.js";
 
 const STORAGE_KEY = "estimate-app:prices";
 
@@ -101,6 +102,49 @@ export function mountPricing({ panel, itemsTools }, ctx) {
   panel.querySelector("#price-sample").addEventListener("click", () => {
     if (!table.length || confirm("今の単価表をサンプル（架空の単価）で置き換えますか？")) loadSamplePrices();
   });
+  // ---------- 公表資料の単価（労務単価・材料単価） ----------
+  const statusEl = panel.querySelector("#public-status");
+  const prefEl = panel.querySelector("#labor-pref");
+  let laborRows = null;
+
+  async function fetchText(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url}: ${res.status}`);
+    return res.text();
+  }
+  async function ensureLabor() {
+    if (!laborRows) laborRows = parseLaborCSV(await fetchText(LABOR_CSV));
+    return laborRows;
+  }
+  /** 公表資料の行を単価表に足す。今の表がサンプルだけなら置き換える */
+  function addPublic(entries, label) {
+    const isSample = table.length > 0 && table.every((e) => /サンプル/.test(e.source ?? ""));
+    setTable(isSample ? entries : mergeEntries(table, entries));
+    statusEl.textContent = `${label}を ${entries.length} 件読み込みました${isSample ? "（サンプル単価表は外しました）" : ""}。`;
+  }
+
+  ensureLabor()
+    .then((rows) => {
+      prefEl.innerHTML = prefecturesOf(rows)
+        .map((p) => `<option value="${esc(p.code)}" ${p.code === "13" ? "selected" : ""}>${esc(p.name)}</option>`)
+        .join("");
+    })
+    .catch(() => { statusEl.textContent = "労務単価の表を読み込めませんでした。"; });
+
+  panel.querySelector("#labor-load").addEventListener("click", async () => {
+    const withCost = panel.querySelector("#labor-kind").value === "withCost";
+    const rows = await ensureLabor();
+    const pref = prefEl.selectedOptions[0]?.textContent ?? "";
+    addPublic(laborToEntries(rows, prefEl.value, { withCost }), `${pref}の労務単価（${withCost ? "必要経費込み参考値" : "設計労務単価"}）`);
+  });
+  panel.querySelector("#materials-load").addEventListener("click", async () => {
+    try {
+      addPublic(materialsToEntries(await fetchText(MATERIALS_CSV)), "材料単価（2026年11月）");
+    } catch {
+      statusEl.textContent = "材料単価の表を読み込めませんでした。";
+    }
+  });
+
   panel.querySelector("#price-export").addEventListener("click", () => {
     const rows = [["コード", "工種", "名称", "規格・仕様", "単位", "単価", "別名", "出典", "更新日"]];
     table.forEach((e) => rows.push([e.code, e.section, e.name, e.spec, e.unit, e.price, (e.aliases ?? []).join("|"), e.source, e.updated]));

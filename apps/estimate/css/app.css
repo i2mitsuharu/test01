@@ -194,3 +194,7 @@ textarea { resize: vertical; min-height: 3.2em; }
 .price-table .empty { text-align: center; color: var(--app-muted); padding: 1.5rem; }
 #price-filter { min-width: 14em; }
 code { font-size: 0.85em; background: var(--app-bg); padding: 0 0.25em; border-radius: 3px; }
+
+.public-prices { margin: 0.8rem 0; }
+.public-prices .inline { margin: 0.35rem 0; }
+.public-prices strong { min-width: 5em; }
