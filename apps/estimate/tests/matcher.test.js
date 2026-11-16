@@ -7,7 +7,7 @@ import { normalizeUnit, normalizeText, similarity, findCandidates, pickAuto, toP
 const table = toPriceEntries(
   rowsToObjects(parseCSV(readFileSync(new URL("../data/sample-unit-prices.csv", import.meta.url), "utf8")), PRICE_COLUMNS),
 );
-const best = (item, section = "") => pickAuto(findCandidates(item, table, { section })).pick?.entry.code ?? null;
+const best = (item, section = "") => pickAuto(findCandidates(item, table, { section }), undefined, item).pick?.entry.code ?? null;
 
 test("サンプル単価表を読み込める", () => {
   assert.equal(table.length, 49);
@@ -43,4 +43,18 @@ test("判断できないものは自動で採用しない", () => {
   assert.equal(pickAuto(findCandidates({ name: "ガラス清掃", unit: "m2" }, table)).reason, "候補が僅差");
   assert.equal(pickAuto(findCandidates({ name: "外構植栽", unit: "本" }, table)).reason, "候補なし");
   assert.deepEqual(findCandidates({ name: "" }, table), []);
+});
+
+test("同じ名称の規格違いしかなく、明細の規格と合わないときは自動で採用しない", () => {
+  const t = [
+    { code: "A", name: "生コンクリート", spec: "(水中用)30-18-20BB 町田市", unit: "m3", price: 25500 },
+    { code: "B", name: "生コンクリート", spec: "中庸熱24-8-20M W/C55%以下", unit: "m3", price: 24000 },
+  ];
+  const item = { name: "生コンクリート", spec: "普通 24-18-20N", unit: "m3" };
+  assert.equal(pickAuto(findCandidates(item, t), undefined, item).reason, "規格が合わない");
+  const item2 = { name: "生コンクリート", spec: "水中用 30-18-20BB", unit: "m3" };
+  assert.equal(pickAuto(findCandidates(item2, t), undefined, item2).pick.entry.code, "A");
+  // 規格を書いていない明細はこれまでどおり
+  const item3 = { name: "生コン", spec: "", unit: "m3" };
+  assert.ok(pickAuto(findCandidates(item3, t), undefined, item3).pick);
 });

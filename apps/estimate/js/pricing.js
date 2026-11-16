@@ -167,7 +167,7 @@ export function mountPricing({ panel, itemsTools }, ctx) {
         if (!String(item.name ?? "").trim()) continue;
         if (!overwrite && item.unitPrice !== "" && item.unitPrice != null) continue;
         const cands = findCandidates(item, table, { section: sec.name });
-        const { pick } = pickAuto(cands);
+        const { pick } = pickAuto(cands, undefined, item);
         if (pick) { applyCandidate(item, pick); applied++; }
         else if (cands.length) skipped++;
         else none++;

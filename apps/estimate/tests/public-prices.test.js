@@ -34,7 +34,7 @@ test("労務単価：原表の値と一致する（東京都・鳥取県）", ()
 });
 
 test("材料単価：すべての行に単価・単位・出典・時点がある", () => {
-  assert.equal(materials.length, 74);
+  assert.equal(materials.length, 45);
   for (const e of materials) {
     assert.ok(e.price > 0, e.name);
     assert.ok(e.unit && e.source && e.updated === "2026-11", e.name);
@@ -55,7 +55,7 @@ test("種別：内訳書の科目と職種", () => {
 
 test("見積の明細から公表単価を推定できる", () => {
   const table = mergeEntries(laborToEntries(labor, "13"), materials);
-  const best = (item) => pickAuto(findCandidates(item, table)).pick?.entry;
+  const best = (item) => pickAuto(findCandidates(item, table), undefined, item).pick?.entry;
   assert.equal(best({ name: "型枠工", unit: "人" }).name, "型わく工");
   assert.equal(best({ name: "石膏ボード", unit: "m2" }).name, "せっこうボード");
   assert.equal(best({ name: "構造用合板 12mm", unit: "枚" }).name, "針葉樹合板");

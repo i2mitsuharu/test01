@@ -104,16 +104,36 @@ export function findCandidates(item, priceTable, { section = "", limit = 5 } = {
 
 /**
  * 自動で採用してよい候補を 1 つ選ぶ。採用しないときは null と理由を返す。
- * 一致度が基準未満、または別の項目が僅差で並んでいる（どちらか判断できない）ときは人に選んでもらう。
+ * 一致度が基準未満、別の項目が僅差で並んでいる、同じ名称の規格違いしかなく明細の規格と合わない、
+ * のいずれかのときは人に選んでもらう。item を渡すと規格の判定も行う。
  */
-export function pickAuto(candidates, threshold = AUTO_APPLY_SCORE) {
+export function pickAuto(candidates, threshold = AUTO_APPLY_SCORE, item = null) {
   const [first, second] = candidates;
   if (!first) return { pick: null, reason: "候補なし" };
   if (first.score < threshold) return { pick: null, reason: "一致度が低い" };
   if (second && first.score - second.score < 0.08 && normalizeText(first.entry.name) !== normalizeText(second.entry.name)) {
     return { pick: null, reason: "候補が僅差" };
   }
+  // 同じ名称で規格違いの行が並んでいるときは、明細の規格に書かれた数値（強度・寸法など）がすべて含まれる行を選ぶ。
+  // どれにも含まれなければ人に選んでもらう（例：24-18-20N の生コンに、水中用 30-18-20BB しかない）
+  const want = numbersIn(item?.spec);
+  const sameName = candidates.filter((c) => normalizeText(c.entry.name) === normalizeText(first.entry.name));
+  if (want.length && sameName.length > 1) {
+    const fits = (c) => {
+      const have = numbersIn(`${c.entry.name} ${c.entry.spec}`);
+      return want.every((n) => have.includes(n));
+    };
+    if (fits(first)) return { pick: first, reason: "" };
+    const alt = sameName.find((c) => fits(c) && first.score - c.score < 0.1);
+    if (alt) return { pick: alt, reason: "" };
+    return { pick: null, reason: "規格が合わない" };
+  }
   return { pick: first, reason: "" };
+}
+
+/** 文字列に含まれる数値の一覧（"t12.5 65形" → ["12.5", "65"]） */
+function numbersIn(s) {
+  return String(s ?? "").normalize("NFKC").match(/\d+(?:\.\d+)?/g) ?? [];
 }
 
 /** 一致度の目安 */

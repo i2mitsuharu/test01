@@ -6,7 +6,6 @@
 フォルダに置くファイル（ファイル名は固定）:
     labor.txt     国交省「令和8年3月から適用する公共工事設計労務単価」PDF を pdftotext -layout したもの
     sekisan.txt   国交省「公共建築工事標準単価積算基準 第2編 建築工事（令和8年改定）」PDF を pdftotext -layout したもの
-    tottori.txt   鳥取県「営繕工事設計標準単価 建築（新営）令和8年10月」PDF を pdftotext -layout したもの
     wood.xlsx     農水省「木材価格統計調査 木材価格（令和8年10月）」統計表（e-Stat）
     meti.xlsx     経産省「生産動態統計 共通集計表（令和8年8月）」（e-Stat）
 
@@ -14,6 +13,9 @@
     labor-rates.csv  47 都道府県 × 50 職種の労務単価（円/人日）と必要経費込みの参考値
     work-types.csv   種別（内訳書標準書式の科目）と、その種別で使う主な職種
     materials.csv    材料単価（2026年11月時点）。見積アプリの「単価表」にそのまま読み込める形式
+
+自治体（東京都・埼玉県・鳥取県）の単価表は、サイトの利用規約で無断の複製・転用が認められていないため
+ここでは扱わない。手元で変換する tools/import_local_prices.py を使う。
 """
 import csv
 import json
@@ -171,53 +173,6 @@ def yen(v):
     return int(round(v / 10) * 10) if v >= 1000 else int(round(v))
 
 
-def tottori_materials():
-    """鳥取県 営繕工事設計標準単価（令和8年10月）のうち、県が独自に調査して金額を公表している資材。
-    物価資料（有料）に由来する単価は県の公表版でも空欄になっているため使わない。"""
-    txt = (SRC / "tottori.txt").read_text(encoding="utf-8").splitlines()
-    areas = {"1": "鳥取県 鳥取地区", "6": "鳥取県 倉吉地区", "9": "鳥取県 米子地区"}
-    src = "鳥取県 営繕工事設計標準単価 建築（新営）令和8年10月"
-    rows = []
-
-    def block(title):
-        s = next(i for i, l in enumerate(txt) if l.strip().startswith(title) and "材料 B" in l)
-        e = next(i for i in range(s + 1, len(txt)) if "材料 B" in txt[i] or "R0810_" in txt[i])
-        return txt[s:e]
-
-    def nums(l):
-        return [int(x.replace(",", "")) if x not in ("－", "-") else None for x in re.findall(r"[\d,]{3,}|－", l)]
-
-    # 生コンクリート（S-18 を採用）
-    area = None
-    for l in block("生ｺﾝｸﾘｰﾄ(材料)"):
-        m = re.search(r"土木事務所 ?(\d+)", l)
-        if m:
-            area = m.group(1)
-        f = re.search(r"(\d+)\(N/mm2 \)\s+([\d,]+)\s+([\d,]+)", l)
-        if f and area in areas:
-            fc, s18 = f.group(1), int(f.group(3).replace(",", ""))
-            rows.append([f"T-RMC-{area}-{fc}", "コンクリート", "生コンクリート", f"普通 Fc{fc} S18 粗骨材20",
-                         "m3", s18, "生コン|レディーミクストコンクリート", src, PRICE_DATE, "現場渡し（県調査）",
-                         areas[area], "2026-10", "1.000"])
-    specs = [
-        ("砂(材料)", "地業", ["砂", "再生砂"], ["", ""], "山砂|埋戻し砂"),
-        ("砕石(材料)", "地業", ["砕石", "砕石", "再生砕石"], ["粒度調整砕石 ～40mm", "クラッシャーラン ～40mm", "再生クラッシャーラン ～40mm"], "砕石|RC-40|C-40|M-40"),
-        ("割石(材料)", "地業", ["割石"], [""], "割栗石|割ぐり石"),
-        ("真砂土(材料)", "土工", ["真砂土"], ["CBR≧12"], "まさ土|埋戻し土"),
-    ]
-    for title, kind, names, spec, alias in specs:
-        for l in block(title):
-            m = re.match(r"^\S+土木事務所 ?(\d+)\s+(.*)$", l.strip())
-            if not m or m.group(1) not in areas:
-                continue
-            for k, v in enumerate(nums(m.group(2))[:len(names)]):
-                if v:
-                    code = {"砂(材料)": "SND", "砕石(材料)": "CRS", "割石(材料)": "SPL", "真砂土(材料)": "MSD"}[title]
-                    rows.append([f"T-{code}-{m.group(1)}-{k + 1}", kind, names[k], spec[k], "m3", v, alias,
-                                 src, PRICE_DATE, "現場渡し（県調査）", areas[m.group(1)], "2026-10", "1.000"])
-    return rows
-
-
 def wood_materials():
     """農水省 木材価格統計（全国平均）。各品目の最新月の値を使う（2026年9〜10月）。"""
     wb = openpyxl.load_workbook(SRC / "wood.xlsx", data_only=True)
@@ -361,7 +316,7 @@ def meti_materials():
 
 
 def build_materials():
-    rows = tottori_materials() + wood_materials() + meti_materials()
+    rows = wood_materials() + meti_materials()
     write_csv("materials.csv", MATERIAL_HEADER, rows)
 
 
