@@ -73,9 +73,20 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 共通の見た目を使いたい場合は `../../assets/css/style.css` を読み込んでください。
 ダウンロード配布するもの（zip など）は `apps/<アプリ名>/` に置いてリンクすればOKです。
 
-### 4. 色を変える
+### 4. 色・文字を変える
 
-`assets/css/style.css` の先頭にある `--color-accent` などを変更します。ダークモード用の色はそのすぐ下にあります。
+デザインは「ナチュラル（生成り × 深緑 × 木の色）」です。`assets/css/style.css` の先頭にまとまっています。
+
+| 設定 | 役割 |
+| --- | --- |
+| `--color-bg` / `--color-bg-alt` | ページの地色（生成り） |
+| `--color-accent` | ボタンなどの強調色（深緑） |
+| `--color-wood` | 番号・小見出しの差し色（木の色） |
+| `--color-dark` | Contact とフッターの濃い面 |
+| `--font-serif` / `--font-sans` | 見出し（明朝）と本文（ゴシック） |
+
+ダークモード用の色はそのすぐ下にあります。文字は Google Fonts の Noto Serif JP / Noto Sans JP を `index.html` の `<head>` で読み込んでいます。
+セクション見出しの「01 ——」の番号は自動で振られるので、セクションを増やしても書き換え不要です。
 
 ### 5. 背景画像を差し替える
 

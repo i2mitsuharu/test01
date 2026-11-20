@@ -7,22 +7,22 @@
     <rect x="1080" y="300" width="300" height="460" fill="#ebe2d2"/>
     <path d="M1080 392h300M1080 484h300M1080 576h300M1080 668h300M1155 300v460M1230 300v460M1305 300v460"/>
   </g>
-  <g stroke="#d08a2e" stroke-width="4" fill="none">
+  <g stroke="#b98a5a" stroke-width="4" fill="none">
     <path d="M1050 280v480M1410 280v480M1050 346h360M1050 438h360M1050 530h360M1050 622h360M1050 714h360"/>
     <path d="M1050 346l60 92M1110 346l60 92M1350 530l60 92M1290 530l60 92" stroke-width="2"/>
   </g>
   <!-- タワークレーン -->
-  <g stroke="#e0a43a" stroke-width="6" fill="none">
+  <g stroke="#b98a5a" stroke-width="6" fill="none">
     <path d="M520 760V180M556 760V180"/>
     <path d="M520 730l36-40M520 650l36-40M520 570l36-40M520 490l36-40M520 410l36-40M520 330l36-40M520 250l36-40" stroke-width="3"/>
     <path d="M538 180V130M200 180h560M538 130L210 180M538 130l200 50"/>
   </g>
-  <rect x="690" y="180" width="60" height="34" fill="#e0a43a"/>
+  <rect x="690" y="180" width="60" height="34" fill="#b98a5a"/>
   <path d="M300 180v220" stroke="#55606b" stroke-width="2"/>
   <!-- 吊り荷（鉄骨梁） -->
   <g transform="translate(300 400)"><path d="M0 0L-80 30M0 0L80 30" stroke="#55606b" stroke-width="2"/>
-    <rect x="-110" y="30" width="220" height="22" fill="#b5553a"/><rect x="-110" y="38" width="220" height="6" fill="#8d3f2a"/></g>
+    <rect x="-110" y="30" width="220" height="22" fill="#a8674a"/><rect x="-110" y="38" width="220" height="6" fill="#7f4d38"/></g>
   <!-- 三角コーンとヘルメット -->
-  <g transform="translate(160 760)"><path d="M-30 0L0 -90L30 0Z" fill="#ef7f3a"/><path d="M-19 -32h38M-12 -58h24" stroke="#fff" stroke-width="10"/><rect x="-42" y="-6" width="84" height="10" fill="#ef7f3a"/></g>
-  <g transform="translate(860 760)"><path d="M-60 0a60 56 0 0 1 120 0Z" fill="#ffd34d"/><rect x="-74" y="-8" width="148" height="12" rx="6" fill="#f0bf2e"/><path d="M0 -56v48" stroke="#f0bf2e" stroke-width="10"/></g>
+  <g transform="translate(160 760)"><path d="M-30 0L0 -90L30 0Z" fill="#c98a5e"/><path d="M-19 -32h38M-12 -58h24" stroke="#fff" stroke-width="10"/><rect x="-42" y="-6" width="84" height="10" fill="#c98a5e"/></g>
+  <g transform="translate(860 760)"><path d="M-60 0a60 56 0 0 1 120 0Z" fill="#e2c584"/><rect x="-74" y="-8" width="148" height="12" rx="6" fill="#cdae6a"/><path d="M0 -56v48" stroke="#cdae6a" stroke-width="10"/></g>
 </svg>

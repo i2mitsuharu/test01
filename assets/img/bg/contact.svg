@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <!-- Contact：プールと陸上トラック（水泳・ジョギング） -->
   <defs>
-    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad6ee"/><stop offset="1" stop-color="#5fb2db"/></linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#adc6be"/><stop offset="1" stop-color="#83a79d"/></linearGradient>
   </defs>
   <rect width="1600" height="900" fill="url(#pool)"/>
   <!-- コースロープ -->
   <g stroke-width="10" stroke-dasharray="18 10">
-    <path d="M0 180H1600" stroke="#fff"/><path d="M0 360H1600" stroke="#ff7b6b"/>
-    <path d="M0 540H1600" stroke="#fff"/><path d="M0 720H1600" stroke="#ff7b6b"/>
+    <path d="M0 180H1600" stroke="#fff"/><path d="M0 360H1600" stroke="#c98a6e"/>
+    <path d="M0 540H1600" stroke="#fff"/><path d="M0 720H1600" stroke="#c98a6e"/>
   </g>
-  <g stroke="#2f7fae" stroke-width="16" opacity=".35"><path d="M120 270H1480M120 450H1480M120 630H1480"/></g>
+  <g stroke="#5a7c73" stroke-width="16" opacity=".35"><path d="M120 270H1480M120 450H1480M120 630H1480"/></g>
   <!-- 水のゆらぎ -->
-  <g stroke="#e6f5fc" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7">
+  <g stroke="#eef3ef" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7">
     <path d="M200 90q30-14 60 0t60 0M900 110q30-14 60 0t60 0M500 300q30-14 60 0t60 0M1200 480q30-14 60 0t60 0M300 600q30-14 60 0t60 0M1000 820q30-14 60 0t60 0"/>
   </g>
   <!-- 泳ぐ人 -->
   <g transform="translate(1180 450)">
-    <path d="M-120 10q30 -16 60 0t60 0t60 0" stroke="#e6f5fc" stroke-width="5" fill="none"/>
-    <ellipse cx="-30" cy="4" rx="70" ry="12" fill="#2f7fae" opacity=".5"/>
-    <circle cx="40" cy="0" r="16" fill="#ff7b6b"/>
-    <path d="M30 6C0 -60 80 -70 100 -10" stroke="#33465a" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M-120 10q30 -16 60 0t60 0t60 0" stroke="#eef3ef" stroke-width="5" fill="none"/>
+    <ellipse cx="-30" cy="4" rx="70" ry="12" fill="#5a7c73" opacity=".5"/>
+    <circle cx="40" cy="0" r="16" fill="#c98a6e"/>
+    <path d="M30 6C0 -60 80 -70 100 -10" stroke="#3c4a40" stroke-width="11" fill="none" stroke-linecap="round"/>
   </g>
   <!-- 陸上トラック（下部） -->
-  <path d="M0 800H1600V900H0Z" fill="#d9785a"/>
+  <path d="M0 800H1600V900H0Z" fill="#b8836a"/>
   <g stroke="#fff" stroke-width="3" opacity=".9"><path d="M0 832H1600M0 866H1600"/></g>
-  <g transform="translate(300 832)" stroke="#33465a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <circle cx="8" cy="-64" r="9" fill="#33465a" stroke="none"/>
+  <g transform="translate(300 832)" stroke="#3c4a40" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="8" cy="-64" r="9" fill="#3c4a40" stroke="none"/>
     <path d="M5 -52L-2 -24M3 -48L19 -35L30 -43M3 -48L-11 -37L-21 -46M-2 -24L13 -8L6 10M-2 -24L-16 -9L-30 -13"/>
   </g>
 </svg>
