@@ -68,6 +68,11 @@
     .sign.minus { color: var(--minus); }
     .sign.hidden { display: none; }
     .sign.pop { animation: pop .6s ease; }
+    /* とんでいる あいだ：おちつく ばしょで 見えない 符号は 場所を とらずに 横に うかせておく */
+    .sign.ghost { position: absolute; right: 100%; top: 50%; translate: 0 -50%; }
+    .sign.invisible { visibility: hidden; }
+    .sign.vanish { animation: vanish .45s ease forwards; }
+    @keyframes vanish { to { transform: scale(0) rotate(180deg); opacity: 0; } }
     @keyframes pop {
       0%   { transform: scale(1) rotate(0); }
       40%  { transform: scale(2.2) rotate(180deg); }
@@ -115,7 +120,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .sign.pop, .eq.flash, .term.nope { animation: none; }
+      .sign.pop, .sign.vanish, .eq.flash, .term.nope { animation: none; }
+      .sign.vanish { opacity: 0; }
     }
   </style>
 </head>
@@ -223,7 +229,8 @@
     // この がわを 分数で かくか？
     function asFrac(terms) { return isMul() && fracMode.checked && terms.some(t => t.sign < 0); }
 
-    // fly = { key, sign }：とんでいる きごうは 符号を みせたまま（とちゅうで かわる）
+    // fly = { key, sign, text, shown }：とんでいる きごうは、「＝」を こえるまで もとの 符号の ようすの まま。
+    // おちついた ときの ようす（見えるか・なんと かくか）は data に のこして、こえた しゅんかんに きりかえる
     function termEl(term, sideName, signShown, signStr, fly) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -232,8 +239,15 @@
       const flying = fly && fly.key === term.shape;
       const shownSign = flying ? fly.sign : term.sign;
       const sign = document.createElement("span");
-      sign.className = "sign " + (shownSign > 0 ? "plus" : "minus") + (signShown || flying ? "" : " hidden");
-      sign.textContent = flying ? signText(fly.sign) : signStr;
+      if (flying) {
+        sign.className = "sign " + (shownSign > 0 ? "plus" : "minus") + (signShown ? "" : " ghost") + (fly.shown ? "" : " invisible");
+        sign.textContent = fly.text;
+        btn.dataset.finalShown = signShown ? "1" : "";
+        btn.dataset.finalText = signStr;
+      } else {
+        sign.className = "sign " + (shownSign > 0 ? "plus" : "minus") + (signShown ? "" : " hidden");
+        sign.textContent = signStr;
+      }
       const shape = document.createElement("span");
       shape.className = "shape " + term.shape;
       shape.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + SHAPES[term.shape].svg + "</svg>" +
@@ -350,7 +364,13 @@
       term.sign = -oldSign;        // おちつく ばしょは あたらしい 符号で きめる（分数なら 上か下か）
       to.push(term);
 
-      render({ key: shape, sign: oldSign });   // でも とんでいる あいだは もとの 符号を みせる
+      // とぶ まえの 符号の ようす。分母（ぶんぼ）に いた ときは 符号なし、それ いがいは 見せる
+      const oldSignEl = elBefore.querySelector(".sign");
+      const wasShown = !oldSignEl.classList.contains("hidden");
+      const inDenominator = !!elBefore.closest(".bottom");
+      render({ key: shape, sign: oldSign,
+               shown: wasShown || !inDenominator,
+               text: wasShown ? oldSignEl.textContent : signText(oldSign) });
 
       const moving = eqEl.querySelector('.term[data-key="' + shape + '"]');
       const movingSign = moving.querySelector(".sign");
@@ -387,8 +407,13 @@
 
       function flip() {
         flipped = true;
-        movingSign.textContent = signText(term.sign);
-        movingSign.className = "sign " + (term.sign > 0 ? "plus" : "minus") + " pop";
+        const color = term.sign > 0 ? "plus" : "minus";
+        if (moving.dataset.finalShown) {          // 符号が あらわれる／かわる
+          movingSign.textContent = moving.dataset.finalText;
+          movingSign.className = "sign " + color + " pop";
+        } else if (!movingSign.classList.contains("invisible")) {   // 符号が きえる（分数の 下へ など）
+          movingSign.classList.add("vanish");
+        }
         eqSign.classList.add("flash");
         setTimeout(() => eqSign.classList.remove("flash"), 600);
       }
