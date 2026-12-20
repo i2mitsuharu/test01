@@ -370,7 +370,13 @@
       const a = first.get(shape), b = moving.getBoundingClientRect();
       const dx0 = (a.left + a.width / 2) - (b.left + b.width / 2);
       const dy0 = a.top - b.top;
-      const H = Math.min(90, eqEl.getBoundingClientRect().top - eqEl.parentElement.getBoundingClientRect().top - 8);
+      // ぶんぼへ はいるときは 下を くぐって、さいごは 下から 上へ はいる
+      //（みぎへ いくなら 反時計まわり、ひだりへ いくなら 時計まわり）
+      const intoDenominator = asFrac(to) && term.sign < 0;
+      const boardRect = eqEl.parentElement.getBoundingClientRect();
+      const H = intoDenominator
+        ? -Math.max(0, Math.min(90, boardRect.bottom - b.bottom - 8))           // 下へ ふくらむ
+        : Math.min(90, eqEl.getBoundingClientRect().top - boardRect.top - 8);   // 上へ ジャンプ
       const eqSign = document.getElementById("eqSign");
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const duration = reduce ? 1 : 1400;
