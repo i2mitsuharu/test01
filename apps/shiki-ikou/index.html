@@ -116,6 +116,8 @@
       <div class="modes" role="group" aria-label="しきを えらぶ">
         <button class="filter" type="button" data-mode="add" aria-pressed="true">たしざん　◯＋△＝□</button>
         <button class="filter" type="button" data-mode="sub" aria-pressed="false">ひきざん　◯−△＝□</button>
+        <button class="filter" type="button" data-mode="mul" aria-pressed="false">かけざん　◯×△＝□</button>
+        <button class="filter" type="button" data-mode="div" aria-pressed="false">わりざん　◯÷△＝□</button>
       </div>
 
       <div class="board">
@@ -139,6 +141,8 @@
         <strong>ポイント</strong>：「＝」を こえて おひっこし すると、
         <b style="color:var(--plus)">＋</b> は <b style="color:var(--minus)">−</b> に、
         <b style="color:var(--minus)">−</b> は <b style="color:var(--plus)">＋</b> に かわるよ。<br>
+        かけざん・わりざんでは、<b style="color:var(--plus)">×</b> は <b style="color:var(--minus)">÷</b> に、
+        <b style="color:var(--minus)">÷</b> は <b style="color:var(--plus)">×</b> に かわるよ。<br>
         （中学校では これを「移項（いこう）」と いいます）
       </div>
     </div>
@@ -162,13 +166,15 @@
     const checkEl = document.getElementById("check");
 
     let mode = "add";
+    // たし・ひき は「＋/−」のなかま、かけ・わり は「×/÷」のなかま
+    const isMul = () => mode === "mul" || mode === "div";
     let state;          // { left: [term], right: [term] }  term = { shape, sign: +1 | -1 }
     let values = {};    // かずの例
     let busy = false;
 
     function initialState() {
       return {
-        left:  [{ shape: "maru", sign: +1 }, { shape: "sankaku", sign: mode === "add" ? +1 : -1 }],
+        left:  [{ shape: "maru", sign: +1 }, { shape: "sankaku", sign: (mode === "add" || mode === "mul") ? +1 : -1 }],
         right: [{ shape: "shikaku", sign: +1 }],
       };
     }
@@ -178,14 +184,23 @@
       if (mode === "add") {
         const m = r(1, 9), s = r(1, 9);
         values = { maru: m, sankaku: s, shikaku: m + s };
-      } else {
+      } else if (mode === "sub") {
         const s = r(1, 9), k = r(1, 9);
         values = { maru: s + k, sankaku: s, shikaku: k };
+      } else if (mode === "mul") {
+        const m = r(2, 9), s = r(2, 9);
+        values = { maru: m, sankaku: s, shikaku: m * s };
+      } else {
+        const s = r(2, 9), k = r(2, 9);
+        values = { maru: s * k, sankaku: s, shikaku: k };
       }
     }
 
     // ---------- 描画 ----------
-    function signText(sign) { return sign > 0 ? "＋" : "−"; }
+    function signText(sign) { return isMul() ? (sign > 0 ? "×" : "÷") : (sign > 0 ? "＋" : "−"); }
+    function signWord(sign) { return isMul() ? (sign > 0 ? "かける" : "わる") : (sign > 0 ? "プラス" : "マイナス"); }
+    // あたまに くる「÷△」は「1÷△」と かく
+    function leadText(sign) { return sign > 0 ? "" : (isMul() ? "1÷" : "−"); }
 
     function termEl(term, index, sideName) {
       const btn = document.createElement("button");
@@ -195,14 +210,14 @@
       const leadingPlus = index === 0 && term.sign > 0;
       const sign = document.createElement("span");
       sign.className = "sign " + (term.sign > 0 ? "plus" : "minus") + (leadingPlus ? " hidden" : "");
-      sign.textContent = signText(term.sign);
+      sign.textContent = index === 0 ? leadText(term.sign) || signText(term.sign) : signText(term.sign);
       const shape = document.createElement("span");
       shape.className = "shape " + term.shape;
       shape.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + SHAPES[term.shape].svg + "</svg>" +
         (showNums.checked ? '<span class="num">' + values[term.shape] + "</span>" : "");
       btn.append(sign, shape);
       const other = sideName === "left" ? "みぎ" : "ひだり";
-      btn.setAttribute("aria-label", (leadingPlus ? "" : (term.sign > 0 ? "プラス" : "マイナス")) +
+      btn.setAttribute("aria-label", (leadingPlus ? "" : signWord(term.sign)) +
         SHAPES[term.shape].label + "を " + other + "へ おひっこし");
       btn.addEventListener("click", () => moveTerm(term.shape));
       return btn;
@@ -222,13 +237,25 @@
     function sideText(terms, useNums) {
       return terms.map((t, i) => {
         const name = useNums ? values[t.shape] : SHAPES[t.shape].label;
-        if (i === 0) return (t.sign > 0 ? "" : "−") + name;
+        if (i === 0) return leadText(t.sign) + name;
         return " " + signText(t.sign) + " " + name;
       }).join("");
     }
-    function sideValue(terms) { return terms.reduce((s, t) => s + t.sign * values[t.shape], 0); }
+    // あたいは 分数 { n, d } で もつ（わりざんで わりきれなくても ただしく くらべられる）
+    function sideValue(terms) {
+      if (!isMul()) return { n: terms.reduce((s, t) => s + t.sign * values[t.shape], 0), d: 1 };
+      let n = 1, d = 1;
+      terms.forEach(t => { if (t.sign > 0) n *= values[t.shape]; else d *= values[t.shape]; });
+      return { n, d };
+    }
+    function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+    function fracText(f) {
+      const g = gcd(f.n, f.d), n = f.n / g, d = f.d / g;
+      return d === 1 ? String(n) : d + "ぶんの" + n;
+    }
 
     function renderCheck() {
+      if (busy) return;   // とんでいる とちゅうの しきは みせない
       checkEl.hidden = !showNums.checked;
       if (!showNums.checked) return;
       const v = Object.entries(values).map(([k, n]) => SHAPES[k].label + "＝" + n).join("　");
@@ -236,8 +263,8 @@
         sideText(state.left, true) + " ＝ " + sideText(state.right, true);
       const L = sideValue(state.left), R = sideValue(state.right);
       document.getElementById("verdict").innerHTML =
-        v + "<br>ひだりは <b>" + L + "</b>、みぎも <b>" + R + "</b>　" +
-        (L === R ? '<span class="ok">⭕ おなじ！ しきは ただしいまま だね</span>' : "❌");
+        v + "<br>ひだりは <b>" + fracText(L) + "</b>、みぎも <b>" + fracText(R) + "</b>　" +
+        (L.n * R.d === R.n * L.d ? '<span class="ok">⭕ おなじ！ しきは ただしいまま だね</span>' : "❌");
     }
 
     function updateMoveButton() {
@@ -329,10 +356,10 @@
       }
 
       function finish() {
+        busy = false;
         render();
         explain(shape, oldSign, toName);
         updateMoveButton();
-        busy = false;
         const el = eqEl.querySelector('.term[data-key="' + shape + '"]');
         if (el) el.focus({ preventScroll: true });
       }
@@ -342,8 +369,8 @@
 
     function explain(shape, oldSign, toName) {
       const s = SHAPES[shape].label;
-      const o = oldSign > 0 ? '<b class="plus">＋</b>' : '<b class="minus">−</b>';
-      const n = oldSign > 0 ? '<b class="minus">−</b>' : '<b class="plus">＋</b>';
+      const o = `<b class="${oldSign > 0 ? "plus" : "minus"}">${signText(oldSign)}</b>`;
+      const n = `<b class="${oldSign > 0 ? "minus" : "plus"}">${signText(-oldSign)}</b>`;
       hintEl.innerHTML = `「＝」を こえたから、${o}${s} が ${n}${s} に へんしん！`;
     }
 
@@ -352,9 +379,8 @@
       state = initialState();
       render();
       updateMoveButton();
-      hintEl.textContent = mode === "add"
-        ? "△を みぎへ おひっこし させてみよう"
-        : "−△を みぎへ おひっこし させてみよう";
+      const op = { add: "＋", sub: "−", mul: "×", div: "÷" }[mode];
+      hintEl.textContent = op + "△を みぎへ おひっこし させてみよう";
     }
 
     // ---------- ボタン ----------
