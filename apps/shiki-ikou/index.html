@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>しきの おひっこし（いこう） | Your Name</title>
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600&display=swap">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    :root {
+      --plus: #2f7fd6;    /* ＋ の色（青） */
+      --minus: #e0483e;   /* − の色（赤） */
+      --maru: #f0a020;    /* ◯ */
+      --sankaku: #3aa865; /* △ */
+      --shikaku: #8a5cd6; /* □ */
+    }
+    .app-page .container { text-align: center; max-width: 760px; }
+    .lead-kids { font-size: 1.1rem; margin: 0.5rem 0 1.5rem; }
+
+    .modes { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .modes .filter { font-size: 1rem; padding: 0.5rem 1rem; }
+
+    .board {
+      position: relative;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 5.5rem 0.5rem 2rem;  /* 上の余白：記号がジャンプして飛ぶスペース */
+      overflow: hidden;
+    }
+    .equation {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.25rem; flex-wrap: nowrap;
+      font-size: clamp(2rem, 8vw, 3.4rem); font-weight: 700; line-height: 1;
+      min-height: 1.6em;
+    }
+    .side { display: flex; align-items: center; gap: 0.25rem; }
+    .eq {
+      display: inline-block; margin: 0 0.35em; color: var(--color-text);
+      transition: color .2s, text-shadow .2s;
+    }
+    .eq.flash { color: #f5b400; text-shadow: 0 0 18px rgba(245,180,0,.8); animation: eqpulse .5s ease; }
+    @keyframes eqpulse { 50% { transform: scale(1.35); } }
+
+    .term {
+      display: inline-flex; align-items: center; gap: 0.15em;
+      border: none; background: none; padding: 0.1em 0.1em; margin: 0;
+      font: inherit; color: inherit; cursor: pointer; border-radius: 12px;
+      will-change: transform;
+    }
+    .term:hover .shape, .term:focus-visible .shape { transform: scale(1.08); }
+    .term:focus-visible { outline: 3px solid var(--plus); outline-offset: 2px; }
+    .term.flying { z-index: 5; position: relative; cursor: default; }
+    .term.flying .shape { filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
+    .term.nope { animation: nope .4s; }
+    @keyframes nope { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    .sign { display: inline-block; min-width: 0.7em; transition: color .2s; }
+    .sign.plus  { color: var(--plus); }
+    .sign.minus { color: var(--minus); }
+    .sign.hidden { display: none; }
+    .sign.pop { animation: pop .6s ease; }
+    @keyframes pop {
+      0%   { transform: scale(1) rotate(0); }
+      40%  { transform: scale(2.2) rotate(180deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+
+    .shape { position: relative; display: inline-block; width: 1.3em; height: 1.3em; transition: transform .15s; }
+    .shape svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .shape .num {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 0.5em; color: #fff; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.35);
+    }
+    .shape.sankaku .num { padding-top: 0.35em; }
+
+    .hint {
+      margin: 1.25rem 0 0; font-size: 1.05rem; min-height: 1.9em;
+    }
+    .hint b.plus { color: var(--plus); } .hint b.minus { color: var(--minus); }
+
+    .controls { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+    .controls .btn { font-size: 1.05rem; }
+    .controls .btn::after { content: none; }
+
+    .check {
+      margin-top: 1rem; padding: 1rem; border-radius: 12px;
+      background: var(--color-bg-alt); font-size: 1.05rem; line-height: 1.8;
+    }
+    .check .nums { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.05em; }
+    .check .ok { color: var(--sankaku); font-weight: 700; }
+    .toggle { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 1rem; }
+    .toggle input { width: 1.2em; height: 1.2em; }
+
+    .rule {
+      margin-top: 2rem; text-align: left; font-size: 0.95rem;
+      border-left: 4px solid var(--color-wood); padding: 0.5rem 1rem; background: var(--color-surface);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sign.pop, .eq.flash, .term.nope { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-page">
+    <div class="container">
+      <a class="back-link" href="../../#works">&larr; 作品一覧へ戻る</a>
+      <h1>しきの おひっこし</h1>
+      <p class="lead-kids">きごうを タップすると、「＝」の むこうがわへ おひっこし するよ。</p>
+
+      <div class="modes" role="group" aria-label="しきを えらぶ">
+        <button class="filter" type="button" data-mode="add" aria-pressed="true">たしざん　◯＋△＝□</button>
+        <button class="filter" type="button" data-mode="sub" aria-pressed="false">ひきざん　◯−△＝□</button>
+      </div>
+
+      <div class="board">
+        <div class="equation" id="equation" aria-live="polite"></div>
+        <p class="hint" id="hint"></p>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" type="button" id="move">△を おひっこし</button>
+        <button class="btn" type="button" id="reset">もとに もどす</button>
+      </div>
+
+      <label class="toggle"><input type="checkbox" id="showNums"> かずを いれて たしかめる</label>
+      <div class="check" id="check" hidden>
+        <div class="nums" id="nums"></div>
+        <div id="verdict"></div>
+        <button class="filter" type="button" id="reroll" style="margin-top:.5rem">かずを かえる</button>
+      </div>
+
+      <div class="rule">
+        <strong>ポイント</strong>：「＝」を こえて おひっこし すると、
+        <b style="color:var(--plus)">＋</b> は <b style="color:var(--minus)">−</b> に、
+        <b style="color:var(--minus)">−</b> は <b style="color:var(--plus)">＋</b> に かわるよ。<br>
+        （中学校では これを「移項（いこう）」と いいます）
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ---------- 記号（形）の定義 ----------
+    const SHAPES = {
+      maru:    { label: "◯", color: "var(--maru)",
+                 svg: '<circle cx="50" cy="50" r="44" fill="var(--maru)"/>' },
+      sankaku: { label: "△", color: "var(--sankaku)",
+                 svg: '<polygon points="50,6 95,90 5,90" fill="var(--sankaku)" stroke="var(--sankaku)" stroke-width="6" stroke-linejoin="round"/>' },
+      shikaku: { label: "□", color: "var(--shikaku)",
+                 svg: '<rect x="8" y="8" width="84" height="84" rx="10" fill="var(--shikaku)"/>' },
+    };
+
+    const eqEl = document.getElementById("equation");
+    const hintEl = document.getElementById("hint");
+    const moveBtn = document.getElementById("move");
+    const showNums = document.getElementById("showNums");
+    const checkEl = document.getElementById("check");
+
+    let mode = "add";
+    let state;          // { left: [term], right: [term] }  term = { shape, sign: +1 | -1 }
+    let values = {};    // かずの例
+    let busy = false;
+
+    function initialState() {
+      return {
+        left:  [{ shape: "maru", sign: +1 }, { shape: "sankaku", sign: mode === "add" ? +1 : -1 }],
+        right: [{ shape: "shikaku", sign: +1 }],
+      };
+    }
+
+    function rollValues() {
+      const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      if (mode === "add") {
+        const m = r(1, 9), s = r(1, 9);
+        values = { maru: m, sankaku: s, shikaku: m + s };
+      } else {
+        const s = r(1, 9), k = r(1, 9);
+        values = { maru: s + k, sankaku: s, shikaku: k };
+      }
+    }
+
+    // ---------- 描画 ----------
+    function signText(sign) { return sign > 0 ? "＋" : "−"; }
+
+    function termEl(term, index, sideName) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "term";
+      btn.dataset.key = term.shape;
+      const leadingPlus = index === 0 && term.sign > 0;
+      const sign = document.createElement("span");
+      sign.className = "sign " + (term.sign > 0 ? "plus" : "minus") + (leadingPlus ? " hidden" : "");
+      sign.textContent = signText(term.sign);
+      const shape = document.createElement("span");
+      shape.className = "shape " + term.shape;
+      shape.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + SHAPES[term.shape].svg + "</svg>" +
+        (showNums.checked ? '<span class="num">' + values[term.shape] + "</span>" : "");
+      btn.append(sign, shape);
+      const other = sideName === "left" ? "みぎ" : "ひだり";
+      btn.setAttribute("aria-label", (leadingPlus ? "" : (term.sign > 0 ? "プラス" : "マイナス")) +
+        SHAPES[term.shape].label + "を " + other + "へ おひっこし");
+      btn.addEventListener("click", () => moveTerm(term.shape));
+      return btn;
+    }
+
+    function render() {
+      eqEl.innerHTML = "";
+      const left = document.createElement("span"); left.className = "side";
+      const right = document.createElement("span"); right.className = "side";
+      state.left.forEach((t, i) => left.append(termEl(t, i, "left")));
+      state.right.forEach((t, i) => right.append(termEl(t, i, "right")));
+      const eq = document.createElement("span"); eq.className = "eq"; eq.id = "eqSign"; eq.textContent = "＝";
+      eqEl.append(left, eq, right);
+      renderCheck();
+    }
+
+    function sideText(terms, useNums) {
+      return terms.map((t, i) => {
+        const name = useNums ? values[t.shape] : SHAPES[t.shape].label;
+        if (i === 0) return (t.sign > 0 ? "" : "−") + name;
+        return " " + signText(t.sign) + " " + name;
+      }).join("");
+    }
+    function sideValue(terms) { return terms.reduce((s, t) => s + t.sign * values[t.shape], 0); }
+
+    function renderCheck() {
+      checkEl.hidden = !showNums.checked;
+      if (!showNums.checked) return;
+      const v = Object.entries(values).map(([k, n]) => SHAPES[k].label + "＝" + n).join("　");
+      document.getElementById("nums").textContent =
+        sideText(state.left, true) + " ＝ " + sideText(state.right, true);
+      const L = sideValue(state.left), R = sideValue(state.right);
+      document.getElementById("verdict").innerHTML =
+        v + "<br>ひだりは <b>" + L + "</b>、みぎも <b>" + R + "</b>　" +
+        (L === R ? '<span class="ok">⭕ おなじ！ しきは ただしいまま だね</span>' : "❌");
+    }
+
+    function updateMoveButton() {
+      // メインボタンは「△」を左右に行ったり来たりさせる
+      const onLeft = state.left.some(t => t.shape === "sankaku");
+      moveBtn.textContent = "△を " + (onLeft ? "みぎ" : "ひだり") + "へ おひっこし";
+    }
+
+    // ---------- おひっこし（移項）----------
+    function moveTerm(shape) {
+      if (busy) return;
+      const fromName = state.left.some(t => t.shape === shape) ? "left" : "right";
+      const toName = fromName === "left" ? "right" : "left";
+      const from = state[fromName], to = state[toName];
+
+      const elBefore = eqEl.querySelector('.term[data-key="' + shape + '"]');
+      if (from.length <= 1) {   // かたがわが からっぽに なるのは ダメ
+        elBefore.classList.remove("nope"); void elBefore.offsetWidth; elBefore.classList.add("nope");
+        hintEl.innerHTML = "そっちが からっぽに なっちゃうから、おひっこし できないよ";
+        return;
+      }
+      busy = true;
+
+      // FLIP：うごく前の位置をおぼえる
+      const first = new Map();
+      eqEl.querySelectorAll(".term, .eq").forEach(el => first.set(el.dataset.key || "eq", el.getBoundingClientRect()));
+
+      const idx = from.findIndex(t => t.shape === shape);
+      const term = from.splice(idx, 1)[0];
+      const oldSign = term.sign;
+      to.push(term);               // まずは もとの符号のまま 反対がわの おわりへ
+
+      render();
+
+      const moving = eqEl.querySelector('.term[data-key="' + shape + '"]');
+      const movingSign = moving.querySelector(".sign");
+      moving.classList.add("flying");
+
+      // ほかの記号と「＝」は すーっと ずれる
+      eqEl.querySelectorAll(".term, .eq").forEach(el => {
+        const key = el.dataset.key || "eq";
+        if (key === shape) return;
+        const a = first.get(key), b = el.getBoundingClientRect();
+        const dx = a.left - b.left;
+        if (dx) el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }],
+                           { duration: 900, easing: "cubic-bezier(.4,0,.2,1)" });
+      });
+
+      // うごく記号は 「＝」の上を ジャンプして とびこえる
+      const a = first.get(shape), b = moving.getBoundingClientRect();
+      const dx0 = (a.left + a.width / 2) - (b.left + b.width / 2);
+      const dy0 = a.top - b.top;
+      const H = Math.min(90, eqEl.getBoundingClientRect().top - eqEl.parentElement.getBoundingClientRect().top - 8);
+      const eqSign = document.getElementById("eqSign");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const duration = reduce ? 1 : 1400;
+      const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      let flipped = false;
+      let prevSide = null;
+      const t0 = performance.now();
+
+      function flip() {
+        flipped = true;
+        term.sign = -oldSign;
+        movingSign.textContent = signText(term.sign);
+        movingSign.className = "sign " + (term.sign > 0 ? "plus" : "minus") + " pop";
+        eqSign.classList.add("flash");
+        setTimeout(() => eqSign.classList.remove("flash"), 600);
+      }
+
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / duration);
+        const p = ease(t);
+        const tx = dx0 * (1 - p);
+        const ty = dy0 * (1 - p) - H * Math.sin(Math.PI * p);
+        moving.style.transform = `translate(${tx}px, ${ty}px)`;
+
+        // 「＝」の まんなかを こえた しゅんかんに 符号が かわる
+        const mr = moving.getBoundingClientRect(), er = eqSign.getBoundingClientRect();
+        const side = Math.sign((mr.left + mr.width / 2) - (er.left + er.width / 2));
+        if (!flipped && prevSide !== null && side !== 0 && side !== prevSide) flip();
+        if (side !== 0) prevSide = side;
+
+        if (t < 1) { requestAnimationFrame(frame); return; }
+        if (!flipped) flip();
+        moving.style.transform = "";
+        moving.classList.remove("flying");
+        setTimeout(finish, reduce ? 0 : 450);
+      }
+
+      function finish() {
+        render();
+        explain(shape, oldSign, toName);
+        updateMoveButton();
+        busy = false;
+        const el = eqEl.querySelector('.term[data-key="' + shape + '"]');
+        if (el) el.focus({ preventScroll: true });
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    function explain(shape, oldSign, toName) {
+      const s = SHAPES[shape].label;
+      const o = oldSign > 0 ? '<b class="plus">＋</b>' : '<b class="minus">−</b>';
+      const n = oldSign > 0 ? '<b class="minus">−</b>' : '<b class="plus">＋</b>';
+      hintEl.innerHTML = `「＝」を こえたから、${o}${s} が ${n}${s} に へんしん！`;
+    }
+
+    function reset() {
+      if (busy) return;
+      state = initialState();
+      render();
+      updateMoveButton();
+      hintEl.textContent = mode === "add"
+        ? "△を みぎへ おひっこし させてみよう"
+        : "−△を みぎへ おひっこし させてみよう";
+    }
+
+    // ---------- ボタン ----------
+    document.querySelectorAll("[data-mode]").forEach(btn => btn.addEventListener("click", () => {
+      if (busy) return;
+      mode = btn.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      rollValues();
+      reset();
+    }));
+    moveBtn.addEventListener("click", () => moveTerm("sankaku"));
+    document.getElementById("reset").addEventListener("click", reset);
+    showNums.addEventListener("change", () => { if (!busy) render(); else showNums.checked = !showNums.checked; });
+    document.getElementById("reroll").addEventListener("click", () => { if (!busy) { rollValues(); render(); } });
+
+    rollValues();
+    reset();
+  </script>
+</body>
+</html>
