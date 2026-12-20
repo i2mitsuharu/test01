@@ -78,6 +78,15 @@
     }
     .shape.sankaku .num { padding-top: 0.35em; }
 
+    /* 分数：上（ぶんし）・ぼう・下（ぶんぼ） */
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: 0.8em; }
+    .frac > .row { display: flex; align-items: center; gap: 0.2rem; padding: 0.05em 0.15em; }
+    .frac > .bar { align-self: stretch; height: 0.09em; min-height: 3px; background: currentColor; border-radius: 2px; }
+    .frac .one { font-size: 1.1em; }
+    .check .frac { font-size: 0.75em; margin: 0 0.1em; }
+    .check .frac > .bar { min-height: 2px; }
+    .check .row { justify-content: center; }
+
     .hint {
       margin: 1.25rem 0 0; font-size: 1.05rem; min-height: 1.9em;
     }
@@ -130,7 +139,10 @@
         <button class="btn" type="button" id="reset">もとに もどす</button>
       </div>
 
-      <label class="toggle"><input type="checkbox" id="showNums"> かずを いれて たしかめる</label>
+      <div class="controls" style="margin-top:0">
+        <label class="toggle" id="fracToggle" hidden><input type="checkbox" id="fracMode" checked> ÷を 分数で かく</label>
+        <label class="toggle"><input type="checkbox" id="showNums"> かずを いれて たしかめる</label>
+      </div>
       <div class="check" id="check" hidden>
         <div class="nums" id="nums"></div>
         <div id="verdict"></div>
@@ -143,6 +155,7 @@
         <b style="color:var(--minus)">−</b> は <b style="color:var(--plus)">＋</b> に かわるよ。<br>
         かけざん・わりざんでは、<b style="color:var(--plus)">×</b> は <b style="color:var(--minus)">÷</b> に、
         <b style="color:var(--minus)">÷</b> は <b style="color:var(--plus)">×</b> に かわるよ。<br>
+        分数で かくと、<b style="color:var(--minus)">÷△</b> の △ は 分数の 下（分母・ぶんぼ）に はいるよ。（□÷△ ＝ <sup>□</sup>⁄<sub>△</sub>）<br>
         （中学校では これを「移項（いこう）」と いいます）
       </div>
     </div>
@@ -164,6 +177,8 @@
     const moveBtn = document.getElementById("move");
     const showNums = document.getElementById("showNums");
     const checkEl = document.getElementById("check");
+    const fracMode = document.getElementById("fracMode");
+    const fracToggle = document.getElementById("fracToggle");
 
     let mode = "add";
     // たし・ひき は「＋/−」のなかま、かけ・わり は「×/÷」のなかま
@@ -199,44 +214,75 @@
     // ---------- 描画 ----------
     function signText(sign) { return isMul() ? (sign > 0 ? "×" : "÷") : (sign > 0 ? "＋" : "−"); }
     function signWord(sign) { return isMul() ? (sign > 0 ? "かける" : "わる") : (sign > 0 ? "プラス" : "マイナス"); }
-    // あたまに くる「÷△」は「1÷△」と かく
+    // あたまに くる「÷△」は「1÷△」と かく（分数モードでは 1/△）
     function leadText(sign) { return sign > 0 ? "" : (isMul() ? "1÷" : "−"); }
+    // この がわを 分数で かくか？
+    function asFrac(terms) { return isMul() && fracMode.checked && terms.some(t => t.sign < 0); }
 
-    function termEl(term, index, sideName) {
+    // fly = { key, sign }：とんでいる きごうは 符号を みせたまま（とちゅうで かわる）
+    function termEl(term, sideName, signShown, signStr, fly) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "term";
       btn.dataset.key = term.shape;
-      const leadingPlus = index === 0 && term.sign > 0;
+      const flying = fly && fly.key === term.shape;
+      const shownSign = flying ? fly.sign : term.sign;
       const sign = document.createElement("span");
-      sign.className = "sign " + (term.sign > 0 ? "plus" : "minus") + (leadingPlus ? " hidden" : "");
-      sign.textContent = index === 0 ? leadText(term.sign) || signText(term.sign) : signText(term.sign);
+      sign.className = "sign " + (shownSign > 0 ? "plus" : "minus") + (signShown || flying ? "" : " hidden");
+      sign.textContent = flying ? signText(fly.sign) : signStr;
       const shape = document.createElement("span");
       shape.className = "shape " + term.shape;
       shape.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + SHAPES[term.shape].svg + "</svg>" +
         (showNums.checked ? '<span class="num">' + values[term.shape] + "</span>" : "");
       btn.append(sign, shape);
       const other = sideName === "left" ? "みぎ" : "ひだり";
-      btn.setAttribute("aria-label", (leadingPlus ? "" : signWord(term.sign)) +
-        SHAPES[term.shape].label + "を " + other + "へ おひっこし");
+      btn.setAttribute("aria-label", signWord(term.sign) + SHAPES[term.shape].label + "を " + other + "へ おひっこし");
       btn.addEventListener("click", () => moveTerm(term.shape));
       return btn;
     }
 
-    function render() {
+    function sideEl(terms, sideName, fly) {
+      const side = document.createElement("span"); side.className = "side";
+      if (!asFrac(terms)) {
+        terms.forEach((t, i) => {
+          const lead = i === 0;
+          side.append(termEl(t, sideName, !(lead && t.sign > 0), lead ? (leadText(t.sign) || signText(t.sign)) : signText(t.sign), fly));
+        });
+        return side;
+      }
+      // 分数：×の なかまは 上、÷の なかまは 下。おなじ だんの なかは × で つなぐ
+      const frac = document.createElement("span"); frac.className = "frac";
+      const top = document.createElement("span"); top.className = "row top";
+      const bar = document.createElement("span"); bar.className = "bar";
+      const bottom = document.createElement("span"); bottom.className = "row bottom";
+      const ups = terms.filter(t => t.sign > 0), downs = terms.filter(t => t.sign < 0);
+      if (!ups.length) { const one = document.createElement("span"); one.className = "one"; one.textContent = "1"; top.append(one); }
+      ups.forEach((t, i) => top.append(termEl(t, sideName, i > 0, "×", fly)));
+      downs.forEach((t, i) => bottom.append(termEl(t, sideName, i > 0, "×", fly)));
+      frac.append(top, bar, bottom);
+      side.append(frac);
+      return side;
+    }
+
+    function render(fly) {
       eqEl.innerHTML = "";
-      const left = document.createElement("span"); left.className = "side";
-      const right = document.createElement("span"); right.className = "side";
-      state.left.forEach((t, i) => left.append(termEl(t, i, "left")));
-      state.right.forEach((t, i) => right.append(termEl(t, i, "right")));
       const eq = document.createElement("span"); eq.className = "eq"; eq.id = "eqSign"; eq.textContent = "＝";
-      eqEl.append(left, eq, right);
+      eqEl.append(sideEl(state.left, "left", fly), eq, sideEl(state.right, "right", fly));
       renderCheck();
     }
 
-    function sideText(terms, useNums) {
+    // かずの しき（分数モードなら 分数で）
+    function fracHTML(top, bottom) {
+      return '<span class="frac"><span class="row">' + top + '</span><span class="bar"></span><span class="row">' + bottom + "</span></span>";
+    }
+    function sideHTML(terms) {
+      if (asFrac(terms)) {
+        const ups = terms.filter(t => t.sign > 0).map(t => values[t.shape]);
+        const downs = terms.filter(t => t.sign < 0).map(t => values[t.shape]);
+        return fracHTML(ups.length ? ups.join(" × ") : "1", downs.join(" × "));
+      }
       return terms.map((t, i) => {
-        const name = useNums ? values[t.shape] : SHAPES[t.shape].label;
+        const name = values[t.shape];
         if (i === 0) return leadText(t.sign) + name;
         return " " + signText(t.sign) + " " + name;
       }).join("");
@@ -249,21 +295,22 @@
       return { n, d };
     }
     function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
-    function fracText(f) {
+    // こたえの 分数は やくぶん して 分数の かたちで みせる
+    function valueHTML(f) {
       const g = gcd(f.n, f.d), n = f.n / g, d = f.d / g;
-      return d === 1 ? String(n) : d + "ぶんの" + n;
+      return d === 1 ? String(n) : fracHTML(n, d);
     }
 
     function renderCheck() {
       if (busy) return;   // とんでいる とちゅうの しきは みせない
+      fracToggle.hidden = !isMul();
       checkEl.hidden = !showNums.checked;
       if (!showNums.checked) return;
       const v = Object.entries(values).map(([k, n]) => SHAPES[k].label + "＝" + n).join("　");
-      document.getElementById("nums").textContent =
-        sideText(state.left, true) + " ＝ " + sideText(state.right, true);
+      document.getElementById("nums").innerHTML = sideHTML(state.left) + " ＝ " + sideHTML(state.right);
       const L = sideValue(state.left), R = sideValue(state.right);
       document.getElementById("verdict").innerHTML =
-        v + "<br>ひだりは <b>" + fracText(L) + "</b>、みぎも <b>" + fracText(R) + "</b>　" +
+        v + "<br>ひだりは <b>" + valueHTML(L) + "</b>、みぎも <b>" + valueHTML(R) + "</b>　" +
         (L.n * R.d === R.n * L.d ? '<span class="ok">⭕ おなじ！ しきは ただしいまま だね</span>' : "❌");
     }
 
@@ -295,9 +342,10 @@
       const idx = from.findIndex(t => t.shape === shape);
       const term = from.splice(idx, 1)[0];
       const oldSign = term.sign;
-      to.push(term);               // まずは もとの符号のまま 反対がわの おわりへ
+      term.sign = -oldSign;        // おちつく ばしょは あたらしい 符号で きめる（分数なら 上か下か）
+      to.push(term);
 
-      render();
+      render({ key: shape, sign: oldSign });   // でも とんでいる あいだは もとの 符号を みせる
 
       const moving = eqEl.querySelector('.term[data-key="' + shape + '"]');
       const movingSign = moving.querySelector(".sign");
@@ -308,8 +356,8 @@
         const key = el.dataset.key || "eq";
         if (key === shape) return;
         const a = first.get(key), b = el.getBoundingClientRect();
-        const dx = a.left - b.left;
-        if (dx) el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }],
+        const dx = a.left - b.left, dy = a.top - b.top;
+        if (dx || dy) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
                            { duration: 900, easing: "cubic-bezier(.4,0,.2,1)" });
       });
 
@@ -328,7 +376,6 @@
 
       function flip() {
         flipped = true;
-        term.sign = -oldSign;
         movingSign.textContent = signText(term.sign);
         movingSign.className = "sign " + (term.sign > 0 ? "plus" : "minus") + " pop";
         eqSign.classList.add("flash");
@@ -371,7 +418,12 @@
       const s = SHAPES[shape].label;
       const o = `<b class="${oldSign > 0 ? "plus" : "minus"}">${signText(oldSign)}</b>`;
       const n = `<b class="${oldSign > 0 ? "minus" : "plus"}">${signText(-oldSign)}</b>`;
-      hintEl.innerHTML = `「＝」を こえたから、${o}${s} が ${n}${s} に へんしん！`;
+      let extra = "";
+      const dest = state[toName];
+      if (asFrac(dest)) extra = oldSign > 0
+        ? `<br>${n}${s} は 分数の 下（ぶんぼ）に はいるよ`
+        : `<br>${n}${s} は 分数の 上（ぶんし）に はいるよ`;
+      hintEl.innerHTML = `「＝」を こえたから、${o}${s} が ${n}${s} に へんしん！${extra}`;
     }
 
     function reset() {
@@ -393,6 +445,7 @@
     }));
     moveBtn.addEventListener("click", () => moveTerm("sankaku"));
     document.getElementById("reset").addEventListener("click", reset);
+    fracMode.addEventListener("change", () => { if (!busy) { render(); hintEl.textContent = fracMode.checked ? "÷は 分数の 下（ぶんぼ）で あらわすよ" : "分数を ÷ の しきに もどしたよ"; } else fracMode.checked = !fracMode.checked; });
     showNums.addEventListener("change", () => { if (!busy) render(); else showNums.checked = !showNums.checked; });
     document.getElementById("reroll").addEventListener("click", () => { if (!busy) { rollValues(); render(); } });
 
