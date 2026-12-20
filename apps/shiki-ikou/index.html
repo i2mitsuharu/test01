@@ -32,13 +32,17 @@
       padding: 5.5rem 0.5rem 2rem;  /* 上の余白：記号がジャンプして飛ぶスペース */
       overflow: hidden;
     }
+    /* 「＝」は まんなかに こてい。ひだりは ＝の ひだりに よせ、みぎは ＝の みぎに よせる */
     .equation {
-      display: flex; align-items: center; justify-content: center;
-      gap: 0.25rem; flex-wrap: nowrap;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
       font-size: clamp(2rem, 8vw, 3.4rem); font-weight: 700; line-height: 1;
       min-height: 1.6em;
     }
+    /* かけ・わりでは 分数に なっても たかさが かわらないように さいしょから ばしょを とっておく */
+    .equation.mul { min-height: 2.9em; }
     .side { display: flex; align-items: center; gap: 0.25rem; }
+    .side:first-child { justify-content: flex-end; }
+    .side:last-child { justify-content: flex-start; }
     .eq {
       display: inline-block; margin: 0 0.35em; color: var(--color-text);
       transition: color .2s, text-shadow .2s;
@@ -266,6 +270,7 @@
 
     function render(fly) {
       eqEl.innerHTML = "";
+      eqEl.classList.toggle("mul", isMul());
       const eq = document.createElement("span"); eq.className = "eq"; eq.id = "eqSign"; eq.textContent = "＝";
       eqEl.append(sideEl(state.left, "left", fly), eq, sideEl(state.right, "right", fly));
       renderCheck();
@@ -337,7 +342,7 @@
 
       // FLIP：うごく前の位置をおぼえる
       const first = new Map();
-      eqEl.querySelectorAll(".term, .eq").forEach(el => first.set(el.dataset.key || "eq", el.getBoundingClientRect()));
+      eqEl.querySelectorAll(".term").forEach(el => first.set(el.dataset.key, el.getBoundingClientRect()));
 
       const idx = from.findIndex(t => t.shape === shape);
       const term = from.splice(idx, 1)[0];
@@ -351,9 +356,9 @@
       const movingSign = moving.querySelector(".sign");
       moving.classList.add("flying");
 
-      // ほかの記号と「＝」は すーっと ずれる
-      eqEl.querySelectorAll(".term, .eq").forEach(el => {
-        const key = el.dataset.key || "eq";
+      // ほかの記号は すーっと ずれる（「＝」は うごかない）
+      eqEl.querySelectorAll(".term").forEach(el => {
+        const key = el.dataset.key;
         if (key === shape) return;
         const a = first.get(key), b = el.getBoundingClientRect();
         const dx = a.left - b.left, dy = a.top - b.top;
