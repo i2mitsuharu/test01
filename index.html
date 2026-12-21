@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>イソップ@建設系AI学習者</title>
-  <meta name="description" content="ゼネコンの現場監督・建設系AI学習者、イソップのポートフォリオ。自作プログラムを公開しています。">
+  <meta name="description" content="ゼネコンの現場監督・イソップが、AIとプログラミングの学習用に作ったものを置いている趣味の倉庫です。">
   <meta property="og:title" content="イソップ@建設系AI学習者">
-  <meta property="og:description" content="ゼネコンの現場監督・建設系AI学習者、イソップの自作プログラム置き場です。">
+  <meta property="og:description" content="現場監督・イソップが、学習用に作ったものを置いている趣味の倉庫です。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <!-- 文字：見出しは明朝（Noto Serif JP）、本文はゴシック（Noto Sans JP） -->
@@ -23,22 +23,21 @@
       <nav class="nav" aria-label="メインメニュー">
         <a href="#about">About</a>
         <a href="#works">Works</a>
-        <a href="#services">Services</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- ヒーロー：最初に目に入る一文。自分の強みを短く -->
+    <!-- ヒーロー：最初に目に入る一文。このサイトが何の場所かを短く -->
     <section class="hero">
       <div class="container">
-        <p class="eyebrow">Software Developer</p>
-        <h1>小さく作って、<br>長く役立つソフトウェアを。</h1>
-        <p class="lead">Webアプリ・業務ツール・自動化スクリプトの開発をしています。<br>自作プログラムの公開と、開発のご相談を受け付けています。</p>
+        <p class="eyebrow">Learning Storage</p>
+        <h1><span>学びながら</span><span>作ったものを、</span><br><span>ここに</span><span>置いておきます。</span></h1>
+        <p class="lead">現場監督の仕事のかたわら、AIとプログラミングを勉強しています。<br>学習のために作ったアプリを並べている、趣味の倉庫です。</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#works">作品を見る</a>
-          <a class="btn" href="#contact">相談する</a>
+          <a class="btn btn-primary" href="#works">作ったものを見る</a>
+          <a class="btn" href="#about">このサイトについて</a>
         </div>
       </div>
     </section>
@@ -50,12 +49,12 @@
         <div class="about">
           <div class="about-text">
             <p>はじめまして、イソップです。某ゼネコンで現場監督をしながら、建設の仕事に役立つAIとプログラミングを学んでいます。</p>
-            <p>「使う人が迷わないこと」と「あとから直しやすいこと」を大切にしています。現在は独立に向けて、個人での開発と受託の準備を進めています。</p>
+            <p>ここは、勉強のために作ったものを置いておく趣味の倉庫です。完成度はまちまちですが、気になったものがあれば自由に触ってみてください。なお、お仕事のご依頼は受け付けていません。</p>
           </div>
           <dl class="skills">
-            <dt>言語</dt><dd>JavaScript / TypeScript, Python</dd>
-            <dt>Web</dt><dd>HTML / CSS, React, Node.js</dd>
-            <dt>その他</dt><dd>Git, GitHub Actions, Linux</dd>
+            <dt>本業</dt><dd>ゼネコンの現場監督</dd>
+            <dt>学習中</dt><dd>AI（生成AIの使い方）, HTML / CSS / JavaScript</dd>
+            <dt>テーマ</dt><dd>建設 × AI、学びに役立つ小さな道具</dd>
           </dl>
         </div>
       </div>
@@ -65,7 +64,7 @@
     <section id="works" class="section section-alt section-bg" style="--section-bg: var(--bg-works)">
       <div class="container">
         <h2>Works</h2>
-        <p class="section-lead">自作のプログラムやツールです。ブラウザで動くものはそのまま試せます。</p>
+        <p class="section-lead">学習のために作ったものです。ブラウザで動くものは、そのまま試せます。</p>
         <div class="filters" id="work-filters" role="group" aria-label="タグで絞り込み"></div>
         <ul class="works" id="works-list">
           <li class="work-empty">読み込み中…</li>
@@ -74,33 +73,13 @@
       </div>
     </section>
 
-    <!-- 提供できること：独立後の仕事につながるセクション -->
-    <section id="services" class="section section-bg" style="--section-bg: var(--bg-services)">
-      <div class="container">
-        <h2>Services</h2>
-        <div class="services">
-          <article class="service">
-            <h3>Webサイト・Webアプリ開発</h3>
-            <p>小規模なサイトから、社内向けのWebツールまで。</p>
-          </article>
-          <article class="service">
-            <h3>業務の自動化</h3>
-            <p>Excel・CSV処理や定型作業をスクリプトで効率化します。</p>
-          </article>
-          <article class="service">
-            <h3>技術相談</h3>
-            <p>技術選定やコードレビュー、改善のご相談にのります。</p>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- 連絡先 -->
     <section id="contact" class="section section-dark section-bg" style="--section-bg: var(--bg-contact)">
       <div class="container contact">
         <h2>Contact</h2>
-        <p>ご連絡は X（@mitsuharu_i）の DM からお気軽にどうぞ。</p>
-        <a class="btn btn-primary" href="https://x.com/mitsuharu_i">X で連絡する</a>
+        <p>感想や気づいたことがあれば、X（@mitsuharu_i）で気軽に声をかけてください。</p>
+        <a class="btn btn-primary" href="https://x.com/mitsuharu_i">X を見る</a>
         <ul class="social">
           <li><a href="https://github.com/i2mitsuharu" rel="me">GitHub</a></li>
           <li><a href="https://x.com/mitsuharu_i" rel="me">X</a></li>

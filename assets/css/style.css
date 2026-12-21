@@ -469,3 +469,6 @@ main { counter-reset: section; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* 見出しを言葉のまとまりで改行する（<span>ごとに折り返す） */
+.hero h1 span { display: inline-block; }

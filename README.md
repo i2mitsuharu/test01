@@ -1,6 +1,7 @@
-# ポートフォリオサイト
+# イソップの学習倉庫
 
-自己紹介・作品（自作プログラム）・提供サービス・連絡先をまとめた、シンプルな個人サイトです。
+AIとプログラミングの学習用に作ったものを置いている、趣味のサイトです（仕事の依頼は受け付けていません）。
+自己紹介・作ったもの・連絡先（X）だけのシンプルな構成です。
 
 - **ビルド不要**：HTML / CSS / JavaScript だけで動きます（npm などのインストール不要）
 - **作品の追加は JSON を1か所編集するだけ**
@@ -12,7 +13,7 @@
 
 ```
 .
-├── index.html            トップページ（自己紹介・Services・Contact の文章はここ）
+├── index.html            トップページ（見出し・自己紹介・Contact の文章はここ）
 ├── 404.html              ページが見つからないとき
 ├── data/
 │   └── works.json        作品一覧のデータ ← 作品を追加するときはここだけ
@@ -97,7 +98,7 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 | `hero.svg` | ページ上部（ヘッダー下の大きな領域） | 街・クレーン・ジョギングコース・池・花壇 |
 | `about.svg` | About | 建築の設計図 |
 | `works.svg` | Works | 建設現場（クレーン・足場） |
-| `services.svg` | Services | ガーデニング |
+| `services.svg` | （いまは未使用） | ガーデニング |
 | `contact.svg` | Contact | プール・陸上トラック |
 
 - **写真に変えたいとき**：画像を `assets/img/bg/` に置き、`assets/css/style.css` 先頭の `--bg-hero` などのファイル名を書き換えます（例：`url("../img/bg/hero.jpg")`）。写真は横1600px程度・JPEG/WebPで300KB以下が目安です。
@@ -109,11 +110,3 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 1. GitHub のリポジトリで **Settings → Pages → Source** を **GitHub Actions** にする
 2. `main` ブランチに push すると自動で公開されます
 3. 独自ドメインを使う場合は Settings → Pages → Custom domain で設定します
-   （独立後は独自ドメインにしておくと、名刺や見積書に載せやすくなります）
-
-## 独立に向けて今後足すとよいもの
-
-- 作品ごとの詳細ページ（課題 → 工夫 → 成果 を書くと依頼者に伝わりやすい）
-- 料金の目安・制作の流れ
-- お問い合わせフォーム（Formspree / Google フォームなど、サーバー不要のもの）
-- ブログ・技術メモ（量が増えてきたら Astro や Eleventy などの静的サイトジェネレーターへの移行を検討）
