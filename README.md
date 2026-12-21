@@ -17,7 +17,7 @@
 ├── data/
 │   └── works.json        作品一覧のデータ ← 作品を追加するときはここだけ
 ├── apps/
-│   └── sample-timer/     ブラウザで動く自作プログラムの例
+│   └── shiki-ikou/       式のお引っこし（移項を覚えるアプリ）
 ├── assets/
 │   ├── css/style.css     デザイン（色は先頭の :root で一括変更）
 │   ├── js/main.js        作品一覧の表示処理
@@ -67,7 +67,7 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 
 ### 3. ブラウザで動くプログラムを置く
 
-1. `apps/<アプリ名>/index.html` を作る（`apps/sample-timer/` をコピーすると楽です）
+1. `apps/<アプリ名>/index.html` を作る（`apps/shiki-ikou/` の `<head>` 部分をまねすると楽です）
 2. `data/works.json` に `"url": "apps/<アプリ名>/"` のリンクを追加
 
 共通の見た目を使いたい場合は `../../assets/css/style.css` を読み込んでください。
