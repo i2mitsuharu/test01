@@ -104,6 +104,7 @@
     .controls { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
     .controls .btn { font-size: 1.05rem; }
     .controls .btn::after { content: none; }
+    .controls .btn:disabled { opacity: 0.55; cursor: default; pointer-events: none; }
 
     .check {
       margin-top: 1rem; padding: 1rem; border-radius: 12px;
@@ -137,6 +138,7 @@
         <button class="filter" type="button" data-mode="sub" aria-pressed="false">ひきざん　◯−△＝□</button>
         <button class="filter" type="button" data-mode="mul" aria-pressed="false">かけざん　◯×△＝□</button>
         <button class="filter" type="button" data-mode="div" aria-pressed="false">わりざん　◯÷△＝□</button>
+        <button class="filter" type="button" data-mode="div2" aria-pressed="false">わりざん2　△÷◯＝□</button>
       </div>
 
       <div class="board">
@@ -192,12 +194,16 @@
 
     let mode = "add";
     // たし・ひき は「＋/−」のなかま、かけ・わり は「×/÷」のなかま
-    const isMul = () => mode === "mul" || mode === "div";
+    const isMul = () => mode === "mul" || mode === "div" || mode === "div2";
     let state;          // { left: [term], right: [term] }  term = { shape, sign: +1 | -1 }
     let values = {};    // かずの例
     let busy = false;
 
     function initialState() {
+      if (mode === "div2") return {   // △÷◯＝□（わられる かずが △、わる かずが ◯）
+        left:  [{ shape: "sankaku", sign: +1 }, { shape: "maru", sign: -1 }],
+        right: [{ shape: "shikaku", sign: +1 }],
+      };
       return {
         left:  [{ shape: "maru", sign: +1 }, { shape: "sankaku", sign: (mode === "add" || mode === "mul") ? +1 : -1 }],
         right: [{ shape: "shikaku", sign: +1 }],
@@ -215,9 +221,12 @@
       } else if (mode === "mul") {
         const m = r(2, 9), s = r(2, 9);
         values = { maru: m, sankaku: s, shikaku: m * s };
-      } else {
+      } else if (mode === "div") {
         const s = r(2, 9), k = r(2, 9);
         values = { maru: s * k, sankaku: s, shikaku: k };
+      } else {
+        const m = r(2, 9), k = r(2, 9);
+        values = { maru: m, sankaku: m * k, shikaku: k };
       }
     }
 
@@ -333,10 +342,29 @@
         (L.n * R.d === R.n * L.d ? '<span class="ok">⭕ おなじ！ しきは ただしいまま だね</span>' : "❌");
     }
 
+    // メインボタンで うごかす きごう。
+    // ふつうは △ を 左右に 行ったり来たり。わりざん2 は ◯ を みぎへ → □ を ひだりへ の 2だんかいで「◯ ＝ △÷□」を つくる
+    function mainTarget() {
+      if (mode !== "div2") return "sankaku";
+      if (state.left.some(t => t.shape === "maru")) return "maru";
+      if (state.right.length > 1 && state.right.some(t => t.shape === "shikaku")) return "shikaku";
+      return null;
+    }
     function updateMoveButton() {
-      // メインボタンは「△」を左右に行ったり来たりさせる
-      const onLeft = state.left.some(t => t.shape === "sankaku");
-      moveBtn.textContent = "△を " + (onLeft ? "みぎ" : "ひだり") + "へ おひっこし";
+      const key = mainTarget();
+      moveBtn.disabled = !key;
+      if (!key) { moveBtn.textContent = "◯が ひとりに なったよ！"; return; }
+      const onLeft = state.left.some(t => t.shape === key);
+      moveBtn.textContent = SHAPES[key].label + "を " + (onLeft ? "みぎ" : "ひだり") + "へ おひっこし";
+    }
+    // わりざん2 の つぎの ひとこと
+    function div2Next() {
+      if (mode !== "div2") return "";
+      const key = mainTarget();
+      if (key === "shikaku") return "<br>つぎは □を ひだりへ おひっこし すると、◯が ひとりに なるよ";
+      const alone = ["left", "right"].find(n => state[n].length === 1 && state[n][0].shape === "maru");
+      if (alone) return "<br>◯が ひとりに なったね！ これは ◯ ＝ △÷□ と おなじ だよ";
+      return "";
     }
 
     // ---------- おひっこし（移項）----------
@@ -442,6 +470,7 @@
         busy = false;
         render();
         explain(shape, oldSign, toName);
+        hintEl.innerHTML += div2Next();
         updateMoveButton();
         const el = eqEl.querySelector('.term[data-key="' + shape + '"]');
         if (el) el.focus({ preventScroll: true });
@@ -467,8 +496,9 @@
       state = initialState();
       render();
       updateMoveButton();
-      const op = { add: "＋", sub: "−", mul: "×", div: "÷" }[mode];
-      hintEl.textContent = op + "△を みぎへ おひっこし させてみよう";
+      hintEl.textContent = mode === "div2"
+        ? "÷◯を みぎへ おひっこし させてみよう"
+        : { add: "＋", sub: "−", mul: "×", div: "÷" }[mode] + "△を みぎへ おひっこし させてみよう";
     }
 
     // ---------- ボタン ----------
@@ -479,7 +509,7 @@
       rollValues();
       reset();
     }));
-    moveBtn.addEventListener("click", () => moveTerm("sankaku"));
+    moveBtn.addEventListener("click", () => { const k = mainTarget(); if (k) moveTerm(k); });
     document.getElementById("reset").addEventListener("click", reset);
     fracMode.addEventListener("change", () => { if (!busy) { render(); hintEl.textContent = fracMode.checked ? "÷は 分数の 下（ぶんぼ）で あらわすよ" : "分数を ÷ の しきに もどしたよ"; } else fracMode.checked = !fracMode.checked; });
     showNums.addEventListener("change", () => { if (!busy) render(); else showNums.checked = !showNums.checked; });
