@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>しきの おひっこし（いこう） | Your Name</title>
+  <title>式のお引っこし（移項） | Your Name</title>
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,15 +130,15 @@
   <main class="app-page">
     <div class="container">
       <a class="back-link" href="../../#works">&larr; 作品一覧へ戻る</a>
-      <h1>しきの おひっこし</h1>
-      <p class="lead-kids">きごうを タップすると、「＝」の むこうがわへ おひっこし するよ。</p>
+      <h1>式のお引っこし</h1>
+      <p class="lead-kids">◯や△をタップすると、「＝」の反対側へお引っこしするよ。</p>
 
-      <div class="modes" role="group" aria-label="しきを えらぶ">
-        <button class="filter" type="button" data-mode="add" aria-pressed="true">たしざん　◯＋△＝□</button>
-        <button class="filter" type="button" data-mode="sub" aria-pressed="false">ひきざん　◯−△＝□</button>
-        <button class="filter" type="button" data-mode="mul" aria-pressed="false">かけざん　◯×△＝□</button>
-        <button class="filter" type="button" data-mode="div" aria-pressed="false">わりざん　◯÷△＝□</button>
-        <button class="filter" type="button" data-mode="div2" aria-pressed="false">わりざん2　△÷◯＝□</button>
+      <div class="modes" role="group" aria-label="式を選ぶ">
+        <button class="filter" type="button" data-mode="add" aria-pressed="true">足し算　◯＋△＝□</button>
+        <button class="filter" type="button" data-mode="sub" aria-pressed="false">引き算　◯−△＝□</button>
+        <button class="filter" type="button" data-mode="mul" aria-pressed="false">かけ算　◯×△＝□</button>
+        <button class="filter" type="button" data-mode="div" aria-pressed="false">割り算　◯÷△＝□</button>
+        <button class="filter" type="button" data-mode="div2" aria-pressed="false">割り算2　△÷◯＝□</button>
       </div>
 
       <div class="board">
@@ -147,28 +147,28 @@
       </div>
 
       <div class="controls">
-        <button class="btn btn-primary" type="button" id="move">△を おひっこし</button>
-        <button class="btn" type="button" id="reset">もとに もどす</button>
+        <button class="btn btn-primary" type="button" id="move">△をお引っこし</button>
+        <button class="btn" type="button" id="reset">元にもどす</button>
       </div>
 
       <div class="controls" style="margin-top:0">
-        <label class="toggle" id="fracToggle" hidden><input type="checkbox" id="fracMode" checked> ÷を 分数で かく</label>
-        <label class="toggle"><input type="checkbox" id="showNums"> かずを いれて たしかめる</label>
+        <label class="toggle" id="fracToggle" hidden><input type="checkbox" id="fracMode" checked> ÷を分数で書く</label>
+        <label class="toggle"><input type="checkbox" id="showNums"> 数を入れて確かめる</label>
       </div>
       <div class="check" id="check" hidden>
         <div class="nums" id="nums"></div>
         <div id="verdict"></div>
-        <button class="filter" type="button" id="reroll" style="margin-top:.5rem">かずを かえる</button>
+        <button class="filter" type="button" id="reroll" style="margin-top:.5rem">数を変える</button>
       </div>
 
       <div class="rule">
-        <strong>ポイント</strong>：「＝」を こえて おひっこし すると、
-        <b style="color:var(--plus)">＋</b> は <b style="color:var(--minus)">−</b> に、
-        <b style="color:var(--minus)">−</b> は <b style="color:var(--plus)">＋</b> に かわるよ。<br>
-        かけざん・わりざんでは、<b style="color:var(--plus)">×</b> は <b style="color:var(--minus)">÷</b> に、
-        <b style="color:var(--minus)">÷</b> は <b style="color:var(--plus)">×</b> に かわるよ。<br>
-        分数で かくと、<b style="color:var(--minus)">÷△</b> の △ は 分数の 下（分母・ぶんぼ）に はいるよ。（□÷△ ＝ <sup>□</sup>⁄<sub>△</sub>）<br>
-        （中学校では これを「移項（いこう）」と いいます）
+        <strong>ポイント</strong>：「＝」をこえてお引っこしすると、
+        <b style="color:var(--plus)">＋</b>は<b style="color:var(--minus)">−</b>に、
+        <b style="color:var(--minus)">−</b>は<b style="color:var(--plus)">＋</b>に変わるよ。<br>
+        かけ算・割り算では、<b style="color:var(--plus)">×</b>は<b style="color:var(--minus)">÷</b>に、
+        <b style="color:var(--minus)">÷</b>は<b style="color:var(--plus)">×</b>に変わるよ。<br>
+        分数で書くと、<b style="color:var(--minus)">÷△</b>の△は分数の下（分母）に入るよ。（□÷△ ＝ <sup>□</sup>⁄<sub>△</sub>）<br>
+        （中学校では、これを「移項（いこう）」といいます）
       </div>
     </div>
   </main>
@@ -262,8 +262,8 @@
       shape.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + SHAPES[term.shape].svg + "</svg>" +
         (showNums.checked ? '<span class="num">' + values[term.shape] + "</span>" : "");
       btn.append(sign, shape);
-      const other = sideName === "left" ? "みぎ" : "ひだり";
-      btn.setAttribute("aria-label", signWord(term.sign) + SHAPES[term.shape].label + "を " + other + "へ おひっこし");
+      const other = sideName === "left" ? "右" : "左";
+      btn.setAttribute("aria-label", signWord(term.sign) + SHAPES[term.shape].label + "を" + other + "へお引っこし");
       btn.addEventListener("click", () => moveTerm(term.shape));
       return btn;
     }
@@ -338,8 +338,8 @@
       document.getElementById("nums").innerHTML = sideHTML(state.left) + " ＝ " + sideHTML(state.right);
       const L = sideValue(state.left), R = sideValue(state.right);
       document.getElementById("verdict").innerHTML =
-        v + "<br>ひだりは <b>" + valueHTML(L) + "</b>、みぎも <b>" + valueHTML(R) + "</b>　" +
-        (L.n * R.d === R.n * L.d ? '<span class="ok">⭕ おなじ！ しきは ただしいまま だね</span>' : "❌");
+        v + "<br>左は <b>" + valueHTML(L) + "</b>、右も <b>" + valueHTML(R) + "</b>　" +
+        (L.n * R.d === R.n * L.d ? '<span class="ok">⭕ 同じ！ 式は正しいままだね</span>' : "❌");
     }
 
     // メインボタンで うごかす きごう。
@@ -357,18 +357,18 @@
     function updateMoveButton() {
       const key = mainTarget();
       moveBtn.disabled = !key;
-      if (!key) { moveBtn.textContent = mode === "div2" && maruAlone("left") ? "かんせい！ ◯ ＝ △÷□" : "◯が ひとりに なったよ！"; return; }
-      if (key === "swap") { moveBtn.textContent = "ひだりと みぎを いれかえる"; return; }
+      if (!key) { moveBtn.textContent = mode === "div2" && maruAlone("left") ? "完成！ ◯ ＝ △÷□" : "◯がひとりになったよ！"; return; }
+      if (key === "swap") { moveBtn.textContent = "左と右を入れかえる"; return; }
       const onLeft = state.left.some(t => t.shape === key);
-      moveBtn.textContent = SHAPES[key].label + "を " + (onLeft ? "みぎ" : "ひだり") + "へ おひっこし";
+      moveBtn.textContent = SHAPES[key].label + "を" + (onLeft ? "右" : "左") + "へお引っこし";
     }
     // わりざん2 の つぎの ひとこと
     function div2Next() {
       if (mode !== "div2") return "";
       const key = mainTarget();
-      if (key === "shikaku") return "<br>つぎは □を ひだりへ おひっこし すると、◯が ひとりに なるよ";
-      if (maruAlone("right")) return "<br>◯が ひとりに なったね！ さいごに ひだりと みぎを いれかえて、◯を ひだりに しよう";
-      if (maruAlone("left")) return "<br>◯が ひとりに なったね！";
+      if (key === "shikaku") return "<br>次は□を左へお引っこしすると、◯がひとりになるよ";
+      if (maruAlone("right")) return "<br>◯がひとりになったね！ 最後に左と右を入れかえて、◯を左にしよう";
+      if (maruAlone("left")) return "<br>◯がひとりになったね！";
       return "";
     }
 
@@ -382,7 +382,7 @@
       const elBefore = eqEl.querySelector('.term[data-key="' + shape + '"]');
       if (from.length <= 1) {   // かたがわが からっぽに なるのは ダメ
         elBefore.classList.remove("nope"); void elBefore.offsetWidth; elBefore.classList.add("nope");
-        hintEl.innerHTML = "そっちが からっぽに なっちゃうから、おひっこし できないよ";
+        hintEl.innerHTML = "そっちが空っぽになっちゃうから、お引っこしできないよ";
         return;
       }
       busy = true;
@@ -529,8 +529,8 @@
         busy = false;
         render();
         updateMoveButton();
-        hintEl.innerHTML = "ひだりと みぎを まるごと いれかえたよ。まるごと なら 符号は かわらないよ" +
-          (mode === "div2" && maruAlone("left") ? "<br>これで <b>◯ ＝ △÷□</b> の かたちに なったね！" : "");
+        hintEl.innerHTML = "左と右をまるごと入れかえたよ。まるごとなら、＋−×÷の記号は変わらないよ" +
+          (mode === "div2" && maruAlone("left") ? "<br>これで <b>◯ ＝ △÷□</b> の形になったね！" : "");
       });
     }
 
@@ -541,9 +541,9 @@
       let extra = "";
       const dest = state[toName];
       if (asFrac(dest)) extra = oldSign > 0
-        ? `<br>${n}${s} は 分数の 下（ぶんぼ）に はいるよ`
-        : `<br>${n}${s} は 分数の 上（ぶんし）に はいるよ`;
-      hintEl.innerHTML = `「＝」を こえたから、${o}${s} が ${n}${s} に へんしん！${extra}`;
+        ? `<br>${n}${s} は分数の下（分母）に入るよ`
+        : `<br>${n}${s} は分数の上（分子）に入るよ`;
+      hintEl.innerHTML = `「＝」をこえたから、${o}${s} が ${n}${s} に変身！${extra}`;
     }
 
     function reset() {
@@ -552,8 +552,8 @@
       render();
       updateMoveButton();
       hintEl.textContent = mode === "div2"
-        ? "÷◯を みぎへ おひっこし させてみよう"
-        : { add: "＋", sub: "−", mul: "×", div: "÷" }[mode] + "△を みぎへ おひっこし させてみよう";
+        ? "÷◯を右へお引っこしさせてみよう"
+        : { add: "＋", sub: "−", mul: "×", div: "÷" }[mode] + "△を右へお引っこしさせてみよう";
     }
 
     // ---------- ボタン ----------
@@ -569,7 +569,7 @@
       if (k === "swap") swapSides(); else if (k) moveTerm(k);
     });
     document.getElementById("reset").addEventListener("click", reset);
-    fracMode.addEventListener("change", () => { if (!busy) { render(); hintEl.textContent = fracMode.checked ? "÷は 分数の 下（ぶんぼ）で あらわすよ" : "分数を ÷ の しきに もどしたよ"; } else fracMode.checked = !fracMode.checked; });
+    fracMode.addEventListener("change", () => { if (!busy) { render(); hintEl.textContent = fracMode.checked ? "÷は分数の下（分母）で表すよ" : "分数を ÷ の式にもどしたよ"; } else fracMode.checked = !fracMode.checked; });
     showNums.addEventListener("change", () => { if (!busy) render(); else showNums.checked = !showNums.checked; });
     document.getElementById("reroll").addEventListener("click", () => { if (!busy) { rollValues(); render(); } });
 
