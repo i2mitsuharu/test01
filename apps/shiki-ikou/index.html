@@ -343,9 +343,13 @@
     }
 
     // メインボタンで うごかす きごう。
-    // ふつうは △ を 左右に 行ったり来たり。わりざん2 は ◯ を みぎへ → □ を ひだりへ の 2だんかいで「◯ ＝ △÷□」を つくる
+    // ふつうは △ を 左右に 行ったり来たり。わりざん2 は
+    // ① ◯ を みぎへ → ② □ を ひだりへ → ③ 左右を いれかえる の 3だんかいで「◯ ＝ △÷□」を つくる
+    const maruAlone = side => state[side].length === 1 && state[side][0].shape === "maru";
     function mainTarget() {
       if (mode !== "div2") return "sankaku";
+      if (maruAlone("left")) return null;           // かんせい
+      if (maruAlone("right")) return "swap";
       if (state.left.some(t => t.shape === "maru")) return "maru";
       if (state.right.length > 1 && state.right.some(t => t.shape === "shikaku")) return "shikaku";
       return null;
@@ -353,7 +357,8 @@
     function updateMoveButton() {
       const key = mainTarget();
       moveBtn.disabled = !key;
-      if (!key) { moveBtn.textContent = "◯が ひとりに なったよ！"; return; }
+      if (!key) { moveBtn.textContent = mode === "div2" && maruAlone("left") ? "かんせい！ ◯ ＝ △÷□" : "◯が ひとりに なったよ！"; return; }
+      if (key === "swap") { moveBtn.textContent = "ひだりと みぎを いれかえる"; return; }
       const onLeft = state.left.some(t => t.shape === key);
       moveBtn.textContent = SHAPES[key].label + "を " + (onLeft ? "みぎ" : "ひだり") + "へ おひっこし";
     }
@@ -362,8 +367,8 @@
       if (mode !== "div2") return "";
       const key = mainTarget();
       if (key === "shikaku") return "<br>つぎは □を ひだりへ おひっこし すると、◯が ひとりに なるよ";
-      const alone = ["left", "right"].find(n => state[n].length === 1 && state[n][0].shape === "maru");
-      if (alone) return "<br>◯が ひとりに なったね！ これは ◯ ＝ △÷□ と おなじ だよ";
+      if (maruAlone("right")) return "<br>◯が ひとりに なったね！ さいごに ひだりと みぎを いれかえて、◯を ひだりに しよう";
+      if (maruAlone("left")) return "<br>◯が ひとりに なったね！";
       return "";
     }
 
@@ -479,6 +484,56 @@
       requestAnimationFrame(frame);
     }
 
+    // ---------- ひだりと みぎを まるごと いれかえる ----------
+    // 「＝」は そのまま。ひだりの しきは ＝の 上を とおって みぎへ、みぎの しきは 下を くぐって ひだりへ。
+    // まるごと いれかえる ときは 符号は かわらない
+    function swapSides() {
+      if (busy) return;
+      busy = true;
+      const contentRect = side => {
+        const rs = [...side.children].map(c => c.getBoundingClientRect());
+        const l = Math.min(...rs.map(r => r.left)), r = Math.max(...rs.map(r => r.right));
+        const t = Math.min(...rs.map(r => r.top)), b = Math.max(...rs.map(r => r.bottom));
+        return { cx: (l + r) / 2, cy: (t + b) / 2, h: b - t };
+      };
+      const [oldL, , oldR] = eqEl.children;
+      const before = { left: contentRect(oldL), right: contentRect(oldR) };
+
+      [state.left, state.right] = [state.right, state.left];
+      render();
+
+      const [newL, , newR] = eqEl.children;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // 「＝」に ぶつからない 高さで とおる（上は ボードから はみださない ように）
+      const eqR = document.getElementById("eqSign").getBoundingClientRect();
+      const boardTop = eqEl.parentElement.getBoundingClientRect().top;
+      const liftUp = Math.min(before.left.h / 2 + eqR.height / 2 + 8, eqR.top + eqR.height / 2 - boardTop - before.left.h / 2 - 4);
+      const liftDown = before.right.h / 2 + eqR.height / 2 + 8;
+      const fly = (el, from, lift) => {
+        const to = contentRect(el);
+        const dx = from.cx - to.cx, dy = from.cy - to.cy;
+        el.style.position = "relative"; el.style.zIndex = "5";
+        return el.animate([
+          { transform: `translate(${dx}px, ${dy}px)` },
+          { transform: `translate(${dx / 2}px, ${dy / 2 - lift}px)` },
+          { transform: "none" },
+        ], { duration: reduce ? 1 : 1400, easing: "ease-in-out" }).finished;
+      };
+      const eqSign = document.getElementById("eqSign");
+      eqSign.classList.add("flash");
+      setTimeout(() => eqSign.classList.remove("flash"), 600);
+      Promise.all([
+        fly(newR, before.left, liftUp),      // もと ひだり → みぎ（上を とおる）
+        fly(newL, before.right, -liftDown),  // もと みぎ → ひだり（下を くぐる）
+      ]).then(() => {
+        busy = false;
+        render();
+        updateMoveButton();
+        hintEl.innerHTML = "ひだりと みぎを まるごと いれかえたよ。まるごと なら 符号は かわらないよ" +
+          (mode === "div2" && maruAlone("left") ? "<br>これで <b>◯ ＝ △÷□</b> の かたちに なったね！" : "");
+      });
+    }
+
     function explain(shape, oldSign, toName) {
       const s = SHAPES[shape].label;
       const o = `<b class="${oldSign > 0 ? "plus" : "minus"}">${signText(oldSign)}</b>`;
@@ -509,7 +564,10 @@
       rollValues();
       reset();
     }));
-    moveBtn.addEventListener("click", () => { const k = mainTarget(); if (k) moveTerm(k); });
+    moveBtn.addEventListener("click", () => {
+      const k = mainTarget();
+      if (k === "swap") swapSides(); else if (k) moveTerm(k);
+    });
     document.getElementById("reset").addEventListener("click", reset);
     fracMode.addEventListener("change", () => { if (!busy) { render(); hintEl.textContent = fracMode.checked ? "÷は 分数の 下（ぶんぼ）で あらわすよ" : "分数を ÷ の しきに もどしたよ"; } else fracMode.checked = !fracMode.checked; });
     showNums.addEventListener("change", () => { if (!busy) render(); else showNums.checked = !showNums.checked; });
