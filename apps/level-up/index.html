@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>レベルアップボタン | イソップ</title>
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 元気なゲーム機。子どもが「もう1問！」と思える、明るく弾む調子
+   IDEA: ゲームセンターの大きな押しボタンと、RPGのレベル表示
+   PICTURE: 立体の赤い丸ボタンと、星が飛ぶレベル数字
+   COLOUR and TYPE: ひまわり黄 #ffd23f 地、こげ茶の文字、赤いボタン、空色の差し色 / Dela Gothic One + M PLUS Rounded 1c
+   LAYOUT: 縦一列。レベル→ボタン→経験値バー→記録。スマホで片手で押せる */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#241708);--ink:light-dark(#2b1d0e,#ffe27a);--card:light-dark(#fff3c2,#3a2610);--btn:#ff4f5e;--btnd:#b3202f;--sky:#1fb5ff;--soft:light-dark(#6b5420,#d9bf6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,28px);padding:clamp(20px,4vh,48px) max(5vw,16px) 32px;max-width:560px;margin:0 auto;position:relative}
+/* サイトの作品一覧へ戻るリンク */
+.back{align-self:flex-start;color:var(--ink);font:800 14px/1.4 "M PLUS Rounded 1c",sans-serif;text-decoration:none;opacity:.8;padding:10px 0}
+.back:hover{opacity:1;text-decoration:underline}
+.back:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1{font:400 clamp(22px,5vw,30px)/1.1 "Dela Gothic One",sans-serif;margin:0;text-align:center}
+.lv{text-align:center;position:relative}
+.lv small{display:block;font:800 15px/1 "M PLUS Rounded 1c";color:var(--soft)}
+.lv b{display:block;font:400 clamp(72px,22vw,120px)/1 "Dela Gothic One",sans-serif;letter-spacing:-.02em}
+.lv b.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.stage{position:relative;width:min(78vw,300px);aspect-ratio:1;display:grid;place-items:center}
+#go{width:100%;height:100%;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ff8a94 0 12%,var(--btn) 45%,#e23446);box-shadow:0 16px 0 var(--btnd),0 24px 30px rgba(0,0,0,.25),inset 0 -8px 16px rgba(0,0,0,.15);color:#fff;font:400 clamp(34px,10vw,48px)/1.1 "Dela Gothic One",sans-serif;text-shadow:0 3px 0 var(--btnd);transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+#go span{display:block;font:800 16px/1.4 "M PLUS Rounded 1c";text-shadow:none;opacity:.9}
+#go:active,#go.down{transform:translateY(12px);box-shadow:0 4px 0 var(--btnd),0 8px 12px rgba(0,0,0,.25),inset 0 -6px 12px rgba(0,0,0,.15)}
+#go:focus-visible{outline:5px solid var(--sky);outline-offset:8px}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.star{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.3);opacity:0}}
+.msg{position:absolute;left:50%;top:-6px;transform:translateX(-50%);white-space:nowrap;font:400 22px/1 "Dela Gothic One";color:var(--sky);text-shadow:0 2px 0 var(--ink);animation:up 1s ease-out forwards;pointer-events:none}
+@keyframes up{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+.xp{width:100%;max-width:420px}
+.xp p{margin:0 0 6px;display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.bar{height:22px;border-radius:12px;background:var(--card);border:3px solid var(--ink);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--sky) 0 12px,#5ccbff 12px 24px);transition:width .35s}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{background:var(--card);border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px;text-align:center}
+.chip strong{font:400 22px/1.1 "Dela Gothic One";display:block}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tools button{min-height:44px;padding:0 16px;border-radius:22px;border:3px solid var(--ink);background:transparent;color:var(--ink);font:800 15px "M PLUS Rounded 1c";cursor:pointer}
+.tools button:focus-visible,.dlg button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.dlg{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.45);padding:16px;z-index:5}
+.dlg.on{display:grid}
+.dlg div{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px;max-width:320px;text-align:center;border:3px solid var(--ink)}
+.dlg p{margin:0 0 16px;font-weight:800}
+.dlg button{min-height:44px;padding:0 18px;margin:4px;border-radius:22px;border:3px solid var(--ink);font:800 15px "M PLUS Rounded 1c";cursor:pointer;background:var(--card);color:var(--ink)}
+.dlg button.ok{background:var(--btn);color:#fff;border-color:var(--btnd)}
+.shelf{width:100%;background:var(--card);border-radius:20px;padding:14px 14px 10px;border:3px solid var(--ink)}
+.shelf h2{margin:0 0 10px;font:400 18px/1.2 "Dela Gothic One";display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.shelf h2 span{font:800 13px/1.6 "M PLUS Rounded 1c";color:var(--soft)}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;justify-items:center}
+.md{width:64px;text-align:center;font:800 12px/1.2 "M PLUS Rounded 1c"}
+.md svg{width:56px;height:68px;display:block;margin:0 auto 2px}
+.md.new svg{animation:drop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{0%{transform:translateY(-40px) scale(.4) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+.md.next{opacity:.55}
+.rank{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;font:800 12px/1.4 "M PLUS Rounded 1c";color:var(--soft)}
+.rank i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:3px;border:1.5px solid var(--ink)}
+@media(prefers-reduced-motion:reduce){.md.new svg{animation:none}}
+.party{position:fixed;inset:0;z-index:4;display:none;place-items:center;background:rgba(20,10,0,.6);overflow:hidden;cursor:pointer;padding:16px}
+.party.on{display:grid;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(rgba(255,210,63,.32) 0 10deg,transparent 10deg 20deg);animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.pal{position:relative;z-index:1;text-align:center;animation:rise .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes rise{from{transform:translateY(60vh) scale(.5)}}
+.pal svg{width:min(60vw,250px);height:auto;display:block;margin:0 auto;overflow:visible}
+.pal .body{animation:hop .45s ease-in-out .7s infinite alternate;transform-origin:100px 180px}
+@keyframes hop{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-16px) rotate(5deg)}}
+.pal .arm{animation:wave .3s ease-in-out infinite alternate;transform-origin:28px 92px}
+.pal .arm.r{animation-name:waveR;transform-origin:172px 92px}
+@keyframes wave{to{transform:rotate(-25deg)}}
+@keyframes waveR{to{transform:rotate(25deg)}}
+.pal .tw{animation:tw 1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes tw{from{transform:scale(.4);opacity:.4}}
+.bub{display:inline-block;background:#fff;color:#2b1d0e;border:3px solid #2b1d0e;border-radius:20px;padding:10px 18px;font:400 clamp(22px,7vw,32px)/1.3 "Dela Gothic One",sans-serif;margin-bottom:14px;position:relative}
+.bub::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-11px;border:11px solid transparent;border-top-color:#2b1d0e;border-bottom:0}
+.pal p{color:#fff;font:800 18px/1.4 "M PLUS Rounded 1c";margin:8px 0 0;text-shadow:0 2px 0 #2b1d0e}
+.pal p.t{font-size:13px;opacity:.8}
+.cf{position:absolute;top:-24px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(800deg)}}
+@media(prefers-reduced-motion:reduce){.rays,.pal,.pal .body,.pal .arm,.pal .tw{animation:none}}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:0}
+@media(prefers-reduced-motion:reduce){.star,.msg,.lv b.pop{animation:none;opacity:0}.lv b.pop{opacity:1}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../../#works">&larr; 作ったもの一覧へ</a>
+<h1>けいさん もんだい チャレンジ</h1>
+<div class="lv"><small>いまのレベル</small><b id="lv">1</b></div>
+<div class="stage">
+  <button id="go" aria-label="1もん できた！">できた！<span>1もんとけたら おしてね</span></button>
+  <div class="fx" id="fx"></div>
+</div>
+<div class="xp">
+  <p><span>つぎの ごほうびまで</span><span id="left">あと10もん</span></p>
+  <div class="bar"><i id="fill"></i></div>
+</div>
+<div class="row">
+  <div class="chip">きょう とけた<strong id="today">0もん</strong></div>
+  <div class="chip">ぜんぶで<strong id="total">0もん</strong></div>
+  <div class="chip">メダル<strong id="medal">0こ</strong></div>
+</div>
+<section class="shelf" aria-label="メダルコレクション">
+  <h2>メダル コレクション<span id="mcount"></span></h2>
+  <div class="medals" id="medals"></div>
+  <div class="rank"><span><i style="background:#d08a4a"></i>1〜3こめ どう</span><span><i style="background:#cfd6dd"></i>4〜6こめ ぎん</span><span><i style="background:#ffc83d"></i>7〜9こめ きん</span><span><i style="background:#7fe3ff"></i>10こめごと にじいろ</span></div>
+</section>
+<div class="tools">
+  <button id="undo">1つ もどす</button>
+  <button id="snd" aria-pressed="true">おと：オン</button>
+  <button id="reset">きょうを リセット</button>
+</div>
+<p class="note">10もんごとに メダルと とくべつな ファンファーレ！</p>
+</main>
+<div class="party" id="party" role="status"><div class="rays"></div><div class="pal"><div class="bub" id="bub">すごい！</div>
+<svg viewBox="0 0 200 200" aria-hidden="true">
+<g fill="#fff"><path class="tw" d="M22 30l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path class="tw" style="animation-delay:.4s" d="M178 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path class="tw" style="animation-delay:.7s" fill="#7fe3ff" d="M182 150l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+<g class="body">
+<ellipse cx="100" cy="192" rx="46" ry="6" fill="#000" opacity=".25"/>
+<g class="arm"><path d="M28 92 L6 60" stroke="#f5a400" stroke-width="12" stroke-linecap="round"/><circle cx="6" cy="58" r="9" fill="#ffd23f" stroke="#f5a400" stroke-width="4"/></g>
+<g class="arm r"><path d="M172 92 L194 60" stroke="#f5a400" stroke-width="12" stroke-linecap="round"/><circle cx="194" cy="58" r="9" fill="#ffd23f" stroke="#f5a400" stroke-width="4"/></g>
+<path d="M100 25 L124.7 76 L180.8 83.7 L139.9 123 L150 178.8 L100 152 L50 178.8 L60.1 123 L19.2 83.7 L75.3 76 Z" fill="#ffd23f" stroke="#f5a400" stroke-width="10" stroke-linejoin="round"/>
+<path d="M100 40 L116 76 L96 74 Z" fill="#fff" opacity=".55"/>
+<ellipse cx="84" cy="104" rx="6.5" ry="9.5" fill="#2b1d0e"/><ellipse cx="116" cy="104" rx="6.5" ry="9.5" fill="#2b1d0e"/>
+<circle cx="86" cy="100" r="2.6" fill="#fff"/><circle cx="118" cy="100" r="2.6" fill="#fff"/>
+<ellipse cx="70" cy="121" rx="9" ry="5" fill="#ff8a94" opacity=".8"/><ellipse cx="130" cy="121" rx="9" ry="5" fill="#ff8a94" opacity=".8"/>
+<path d="M87 118 Q100 138 113 118 Z" fill="#ff4f5e" stroke="#2b1d0e" stroke-width="3" stroke-linejoin="round"/>
+</g></svg>
+<p id="ptxt"></p><p class="t">キラリンより（タップで とじる）</p></div></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><p>きょうの かずを 0に もどす？<br>（レベルと ぜんぶの かずは のこるよ）</p><button id="no">やめる</button><button class="ok" id="yes">もどす</button></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const K='lvbtn-v1',day=new Date().toDateString();
+let st={total:0,today:0,day,sound:true};
+const getCk=()=>{try{const m=document.cookie.split('; ').find(c=>c.startsWith(K+'='));return m?JSON.parse(decodeURIComponent(m.slice(K.length+1))):null}catch(e){return null}};
+const setCk=v=>{const base=K+'='+encodeURIComponent(v)+';max-age=31536000;path=/';try{document.cookie=base+';SameSite=None;Secure'}catch(e){}try{if(!getCk())document.cookie=base+';SameSite=Lax'}catch(e){}};
+let ls=null;try{ls=JSON.parse(localStorage.getItem(K))}catch(e){}
+const ck=getCk();
+const pick=(ls&&ck)?((ck.total||0)>(ls.total||0)?ck:ls):(ls||ck);
+if(pick)st={...st,...pick};
+if(st.day!==day){st.today=0;st.day=day}
+const save=()=>{const v=JSON.stringify(st);try{localStorage.setItem(K,v)}catch(e){}setCk(v)};
+save();
+
+let ac=null,stale=false;
+const mk=()=>{try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}return ac};
+const ctx=()=>{
+  if(ac&&(stale||ac.state==='closed'||ac.state==='interrupted')){try{ac.close()}catch(e){}ac=null}
+  stale=false;if(!ac&&!mk())return null;
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  if(ac.state!=='running'){try{const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+  return ac};
+const mark=()=>{stale=true};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mark()});
+addEventListener('pagehide',mark);addEventListener('pageshow',e=>{if(e.persisted)mark()});
+const tone=(f,t,d,type='square',v=.12,dst)=>{const a=ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(dst||a.destination);o.start(t);o.stop(t+d+.05)};
+const hz=n=>440*2**((n-69)/12);
+const levelUp=()=>{const a=ctx();if(!a||!st.sound)return;const t=a.currentTime+.02;
+  [72,76,79,84].forEach((n,i)=>tone(hz(n),t+i*.07,.14));
+  [84,88,91].forEach(n=>tone(hz(n),t+.3,.45,'square',.07));
+  tone(hz(60),t+.3,.45,'triangle',.18)};
+const fanfare=()=>{const a=ctx();if(!a||!st.sound)return;const t=a.currentTime+.05;
+  const m=a.createDynamicsCompressor();m.threshold.value=-14;m.ratio.value=4;const out=a.createGain();out.gain.value=.9;m.connect(out).connect(a.destination);
+  const nz=(at,d,v,hp)=>{const len=Math.ceil(a.sampleRate*d),buf=a.createBuffer(1,len,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+    const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+d);s.connect(f).connect(g).connect(m);s.start(at)};
+  const kick=at=>{const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(150,at);o.frequency.exponentialRampToValueAtTime(45,at+.15);g.gain.setValueAtTime(.5,at);g.gain.exponentialRampToValueAtTime(.001,at+.2);o.connect(g).connect(m);o.start(at);o.stop(at+.25)};
+  const lead=[[67,0,.09],[67,.1,.09],[67,.2,.09],[72,.3,.33],[76,.65,.14],[79,.8,.18],[84,1,.28],[83,1.3,.14],[81,1.45,.14],[79,1.6,.28],[77,1.9,.14],[79,2.05,.14],[84,2.2,1.4]];
+  const harm=[[64,.3,.33],[67,.65,.14],[72,.8,.18],[77,1,.28],[79,1.3,.14],[77,1.45,.14],[76,1.6,.28],[74,1.9,.14],[74,2.05,.14],[79,2.2,1.4]];
+  const bass=[[48,.3,.3],[55,.65,.3],[53,1,.3],[52,1.3,.3],[50,1.6,.3],[55,1.9,.3],[36,2.2,1.4],[48,2.2,1.4]];
+  lead.forEach(([n,d,l])=>{tone(hz(n),t+d,l,'square',.1,m);tone(hz(n)*1.005,t+d,l,'sawtooth',.04,m)});
+  harm.forEach(([n,d,l])=>tone(hz(n),t+d,l,'square',.06,m));
+  bass.forEach(([n,d,l])=>tone(hz(n),t+d,l,'triangle',.22,m));
+  [60,64,67,72,76].forEach(n=>tone(hz(n),t+2.2,1.6,'sawtooth',.035,m));
+  [0,.1,.2].forEach(d=>nz(t+d,.06,.15,3000));
+  [.3,.65,1,1.3,1.6,1.9,2.2].forEach(d=>kick(t+d));
+  [.475,.825,1.15,1.45,1.75,2.05].forEach(d=>nz(t+d,.12,.22,1500));
+  nz(t+2.2,1.6,.25,5000);
+  [84,88,91,96,100,103,108].forEach((n,i)=>tone(hz(n),t+2.35+i*.06,.4,'sine',.06,m))};
+const blip=()=>{const a=ctx();if(!a||!st.sound)return;const t=a.currentTime+.01;tone(hz(67),t,.1,'square',.08);tone(hz(60),t+.08,.15,'square',.08)};
+
+const cols=['#1fb5ff','#ff4f5e','#ffffff','#7be08a','#ff9f1c'];
+const burst=(n,big)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fx=$('fx');
+  for(let i=0;i<n;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.classList.add('star');
+    s.innerHTML='<path d="M12 1l3.2 7 7.6.8-5.7 5.1 1.7 7.5L12 17.6 5.2 21.4l1.7-7.5L1.2 8.8 8.8 8z" fill="'+cols[i%cols.length]+'" stroke="#2b1d0e" stroke-width="1.2"/>';
+    const a=Math.random()*Math.PI*2,r=(big?150:110)+Math.random()*(big?120:60);
+    s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');s.style.setProperty('--r',(Math.random()*540-270)+'deg');
+    fx.appendChild(s);setTimeout(()=>s.remove(),950)}
+  const m=document.createElement('div');m.className='msg';m.textContent=big?'メダル ゲット！':'レベルアップ！';fx.appendChild(m);setTimeout(()=>m.remove(),1000)};
+
+const tier=n=>n%10===0?['#7fe3ff','#ff8ad8','#b98cff']:(n-1)%10<3?['#e8a868','#d08a4a','#9a5a28']:(n-1)%10<6?['#f2f5f8','#cfd6dd','#8d98a3']:['#ffe27a','#ffc83d','#c98a00'];
+let newest=0;
+const medalSvg=(n,empty)=>{if(empty)return '<svg viewBox="0 0 56 68" aria-hidden="true"><path d="M18 2h8l-4 22h-8zM30 2h8l4 22h-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><circle cx="28" cy="44" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/><text x="28" y="51" text-anchor="middle" font-family="Dela Gothic One" font-size="20" fill="currentColor">?</text></svg>';
+  const [a,b,c]=tier(n),rb=n%10===0;const g='g'+n;
+  return '<svg viewBox="0 0 56 68" aria-hidden="true"><defs><radialGradient id="'+g+'" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient></defs><path d="M16 2h10l-4 24h-10z" fill="'+(rb?'#ff4f5e':'#1fb5ff')+'"/><path d="M30 2h10l4 24h-10z" fill="'+(rb?'#ffd23f':'#ff4f5e')+'"/><circle cx="28" cy="44" r="21" fill="'+c+'"/><circle cx="28" cy="43" r="20" fill="url(#'+g+')"/><circle cx="28" cy="43" r="14.5" fill="none" stroke="'+c+'" stroke-width="1.5" opacity=".6"/>'+(rb?'<path d="M28 31l3.4 7.2 7.8.9-5.8 5.3 1.6 7.7L28 48.3l-7 3.8 1.6-7.7-5.8-5.3 7.8-.9z" fill="#fff" stroke="'+c+'" stroke-width="1"/>':'<text x="28" y="49" text-anchor="middle" font-family="Dela Gothic One" font-size="17" fill="'+c+'">'+n+'</text>')+'</svg>'};
+const renderMedals=()=>{const m=Math.floor(st.total/10);let h='';
+  for(let i=1;i<=m;i++)h+='<div class="md'+(i===newest?' new':'')+'">'+medalSvg(i)+(i*10)+'もん</div>';
+  h+='<div class="md next">'+medalSvg(m+1,true)+((m+1)*10)+'もん</div>';
+  $('medals').innerHTML=h;$('mcount').textContent=m+'こ あつめたよ';newest=0};
+const render=pop=>{renderMedals();const lv=st.total+1,into=st.total%10;
+  $('lv').textContent=lv;$('today').textContent=st.today+'もん';$('total').textContent=st.total+'もん';
+  $('medal').textContent=Math.floor(st.total/10)+'こ';$('left').textContent='あと'+(10-into)+'もん';
+  $('fill').style.width=(into*10)+'%';
+  $('snd').textContent='おと：'+(st.sound?'オン':'オフ');$('snd').setAttribute('aria-pressed',st.sound);
+  if(pop){const b=$('lv');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}};
+
+const party=$('party');let ptimer=0;
+const celebrate=n=>{const w=['すごい！','やったね！','てんさい！','かっこいい！','そのちょうし！'];
+  $('bub').textContent=w[Math.floor(Math.random()*w.length)];$('ptxt').textContent=(n*10)+'もん クリア！ '+n+'こめの メダル！';
+  party.querySelectorAll('.cf').forEach(c=>c.remove());
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<46;i++){const c=document.createElement('i');c.className='cf';
+    c.style.left=Math.random()*100+'%';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.8+Math.random()*1.8)+'s';c.style.animationDelay=(Math.random()*.6)+'s';party.appendChild(c)}
+  party.classList.add('on');clearTimeout(ptimer);ptimer=setTimeout(()=>party.classList.remove('on'),4200)};
+party.addEventListener('click',()=>{party.classList.remove('on');clearTimeout(ptimer)});
+let last=0;
+const press=()=>{const now=Date.now();if(now-last<250)return;last=now;
+  st.total++;st.today++;save();
+  const medal=st.total%10===0;if(medal)newest=st.total/10;
+  medal?(fanfare(),celebrate(st.total/10)):levelUp();burst(medal?28:14,medal);render(true);
+  if(navigator.vibrate)try{navigator.vibrate(medal?[60,40,60,40,120]:40)}catch(e){}};
+
+$('go').addEventListener('click',press);
+$('go').addEventListener('pointerdown',()=>{if(st.sound)ctx()});
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&document.activeElement===document.body){e.preventDefault();press()}});
+$('undo').addEventListener('click',()=>{if(st.total>0){st.total--;if(st.today>0)st.today--;save();blip();render(true)}});
+$('snd').addEventListener('click',()=>{st.sound=!st.sound;save();render();if(st.sound)blip()});
+$('reset').addEventListener('click',()=>{$('dlg').classList.add('on');$('no').focus()});
+$('no').addEventListener('click',()=>$('dlg').classList.remove('on'));
+$('yes').addEventListener('click',()=>{st.today=0;save();render();$('dlg').classList.remove('on')});
+render();
+}
+</script>
+</body>
+</html>
