@@ -84,9 +84,9 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 | `--color-accent` | ボタンなどの強調色（深緑） |
 | `--color-wood` | 番号・小見出しの差し色（木の色） |
 | `--color-dark` | Contact とフッターの濃い面 |
-| `--font-serif` / `--font-sans` | 見出し（明朝）と本文（ゴシック） |
+| `--font-sans` / `--font-heading` | 本文と見出しの書体（トップページはどちらもゴシック。`apps/` 以下の見出しは `--font-serif` の明朝） |
 
-ダークモード用の色はそのすぐ下にあります。文字は Google Fonts の Noto Serif JP / Noto Sans JP を `index.html` の `<head>` で読み込んでいます。
+ダークモード用の色はそのすぐ下にあります。文字は Google Fonts の Noto Sans JP を `index.html` の `<head>` で読み込んでいます（トップページは `<body class="home">` で見出しもゴシックに切り替えています）。
 セクション見出しの「01 ——」の番号は自動で振られるので、セクションを増やしても書き換え不要です。
 
 ### 5. 背景画像を差し替える

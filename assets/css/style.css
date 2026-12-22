@@ -20,6 +20,7 @@
   /* 文字 */
   --font-sans: "Noto Sans JP", system-ui, -apple-system, "Hiragino Sans", sans-serif;
   --font-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-heading: var(--font-serif);  /* 見出し・ロゴ・番号の書体 */
 
   /* 形・余白 */
   --radius: 4px;
@@ -41,6 +42,9 @@
   --overlay-soft: 20%;
   --overlay-section: 90%;
 }
+
+/* トップページは見出しもゴシック体（apps/ 以下のページは明朝のまま） */
+.home { --font-heading: var(--font-sans); }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -80,7 +84,7 @@ body {
 
 a { color: var(--color-accent); text-underline-offset: 0.25em; }
 img { max-width: 100%; height: auto; display: block; }
-h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; line-height: 1.45; letter-spacing: 0.06em; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 600; line-height: 1.45; letter-spacing: 0.06em; }
 /* 日本語の見出し・段落を文節の切れ目で改行（対応ブラウザのみ） */
 h1, h2, h3, p, dd { word-break: auto-phrase; }
 ::selection { background: var(--color-accent); color: var(--color-accent-text); }
@@ -111,7 +115,7 @@ h1, h2, h3, p, dd { word-break: auto-phrase; }
   flex-wrap: wrap;
 }
 .logo {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-weight: 600;
   font-size: 1.15rem;
   letter-spacing: 0.1em;
@@ -400,7 +404,7 @@ main { counter-reset: section; }
   content: counter(service, decimal-leading-zero);
   display: block;
   margin-bottom: 1.25rem;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 2rem;
   line-height: 1;
   color: var(--color-wood);
