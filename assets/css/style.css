@@ -32,7 +32,7 @@
 
   /* 背景画像：差し替えるときはここのファイル名だけ変えればOK */
   --bg-hero: url("../img/bg/hero.jpg");  /* AI生成の写真風画像（Pollinations.ai） */
-  --bg-about: url("../img/bg/about.svg");
+  --bg-about: url("../img/bg/about.jpg");  /* ChatGPT で生成した写真風画像 */
   --bg-works: url("../img/bg/works.svg");
   --bg-services: url("../img/bg/services.svg");
   --bg-contact: url("../img/bg/contact.svg");
@@ -276,6 +276,8 @@ main { counter-reset: section; }
     linear-gradient(var(--section-overlay), var(--section-overlay)),
     var(--section-bg) center / cover no-repeat;
 }
+/* About は写真が見えるよう重ね色を少し薄く */
+#about { --overlay-section: 80%; }
 .section-bg.section-alt {
   --section-overlay: color-mix(in srgb, var(--color-bg-alt) var(--overlay-section), transparent);
 }

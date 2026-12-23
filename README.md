@@ -91,12 +91,12 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 
 ### 5. 背景画像を差し替える
 
-背景画像は `assets/img/bg/` にあります。ページ上部は AI で生成した写真風の画像、それ以外は建設・建築・ガーデニング・ジョギング・水泳をテーマにしたSVGイラストです。`hero.svg` は前のイラスト版で、`--bg-hero` を戻せばいつでも元に戻せます。
+背景画像は `assets/img/bg/` にあります。ページ上部と About は AI で生成した写真風の画像、それ以外は建設・建築・ガーデニング・ジョギング・水泳をテーマにしたSVGイラストです。`hero.svg` と `about.svg` は前のイラスト版で、`--bg-hero` / `--bg-about` を戻せばいつでも元に戻せます。
 
 | ファイル | 使われている場所 | テーマ |
 | --- | --- | --- |
 | `hero.jpg` | ページ上部（ヘッダー下の大きな領域） | 霧の倉庫の中、植物に囲まれた小道を走る人（Pollinations.ai で生成した写真風画像。無料枠のため右下に小さなロゴ入り） |
-| `about.svg` | About | 建築の設計図 |
+| `about.jpg` | About | 木の家具と植物のあるリビングから庭を望む部屋（ChatGPT で生成した写真風画像。About だけ重ね色を薄めにしています） |
 | `works.svg` | Works | 建設現場（クレーン・足場） |
 | `services.svg` | （いまは未使用） | ガーデニング |
 | `contact.svg` | Contact | プール・陸上トラック |
