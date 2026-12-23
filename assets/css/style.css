@@ -31,7 +31,7 @@
   --shadow-hover: 0 2px 4px rgb(43 42 38 / 0.06), 0 16px 40px rgb(43 42 38 / 0.10);
 
   /* 背景画像：差し替えるときはここのファイル名だけ変えればOK */
-  --bg-hero: url("../img/bg/hero.svg");
+  --bg-hero: url("../img/bg/hero.jpg");  /* AI生成の写真風画像（Pollinations.ai） */
   --bg-about: url("../img/bg/about.svg");
   --bg-works: url("../img/bg/works.svg");
   --bg-services: url("../img/bg/services.svg");
