@@ -31,11 +31,12 @@
   --shadow-hover: 0 2px 4px rgb(43 42 38 / 0.06), 0 16px 40px rgb(43 42 38 / 0.10);
 
   /* 背景画像：差し替えるときはここのファイル名だけ変えればOK */
-  --bg-hero: url("../img/bg/hero.jpg");  /* AI生成の写真風画像（Pollinations.ai） */
-  --bg-about: url("../img/bg/about.svg");
+  --bg-hero: url("../img/bg/hero.jpg");  /* AI生成の写真風画像（縦長） */
+  --bg-hero-position: center 72%;      /* 縦長の画像のどの高さを見せるか（0%=上端、100%=下端） */
+  --bg-about: url("../img/bg/about.jpg");  /* ChatGPT で生成した写真風画像 */
   --bg-works: url("../img/bg/works.svg");
   --bg-services: url("../img/bg/services.svg");
-  --bg-contact: url("../img/bg/contact.svg");
+  --bg-contact: url("../img/bg/contact.jpg");  /* AI生成の写真風画像（花のフェスティバル） */
 
   /* 背景画像の上にかける色の濃さ（大きいほど画像が薄くなる） */
   --overlay-strong: 94%;
@@ -164,7 +165,7 @@ h1, h2, h3, p, dd { word-break: auto-phrase; }
       color-mix(in srgb, var(--color-bg) var(--overlay-strong), transparent) 0%,
       color-mix(in srgb, var(--color-bg) 80%, transparent) 42%,
       color-mix(in srgb, var(--color-bg) var(--overlay-soft), transparent) 100%),
-    var(--bg-hero) center bottom / cover no-repeat;
+    var(--bg-hero) var(--bg-hero-position) / cover no-repeat;
 }
 @media (max-width: 719px) {
   /* スマホでは文字が画面いっぱいになるので全体を均一に覆う */
@@ -173,7 +174,7 @@ h1, h2, h3, p, dd { word-break: auto-phrase; }
     padding: calc(var(--space) * 6) 0;
     background:
       linear-gradient(color-mix(in srgb, var(--color-bg) 86%, transparent), color-mix(in srgb, var(--color-bg) 86%, transparent)),
-      var(--bg-hero) 70% center / cover no-repeat;
+      var(--bg-hero) center 60% / cover no-repeat;
   }
 }
 .hero .container { width: 100%; }
@@ -276,6 +277,8 @@ main { counter-reset: section; }
     linear-gradient(var(--section-overlay), var(--section-overlay)),
     var(--section-bg) center / cover no-repeat;
 }
+/* About は写真が見えるよう重ね色を少し薄く */
+#about { --overlay-section: 80%; }
 .section-bg.section-alt {
   --section-overlay: color-mix(in srgb, var(--color-bg-alt) var(--overlay-section), transparent);
 }
@@ -422,6 +425,9 @@ main { counter-reset: section; }
 .section-dark.section-bg {
   --section-overlay: color-mix(in srgb, var(--color-dark) 90%, transparent);
 }
+/* Contact は花の写真が見えるよう重ね色を少し薄くし、本文は薄めず読みやすく */
+#contact.section-bg { --section-overlay: color-mix(in srgb, var(--color-dark) 84%, transparent); }
+#contact p { color: var(--color-dark-text); }
 .section-dark h2::before { color: color-mix(in srgb, var(--color-dark-text) 60%, transparent); }
 .contact { text-align: center; }
 .contact h2 { align-items: center; }

@@ -91,15 +91,15 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 
 ### 5. 背景画像を差し替える
 
-背景画像は `assets/img/bg/` にあります。ページ上部は AI で生成した写真風の画像、それ以外は建設・建築・ガーデニング・ジョギング・水泳をテーマにしたSVGイラストです。`hero.svg` は前のイラスト版で、`--bg-hero` を戻せばいつでも元に戻せます。
+背景画像は `assets/img/bg/` にあります。ページ上部・About・Contact は AI で生成した写真風の画像、それ以外は建設・建築・ガーデニング・ジョギング・水泳をテーマにしたSVGイラストです。`hero.svg`・`about.svg`・`contact.svg` は前のイラスト版で、`--bg-hero` などを戻せばいつでも元に戻せます。
 
 | ファイル | 使われている場所 | テーマ |
 | --- | --- | --- |
-| `hero.jpg` | ページ上部（ヘッダー下の大きな領域） | 霧の倉庫の中、植物に囲まれた小道を走る人（Pollinations.ai で生成した写真風画像。無料枠のため右下に小さなロゴ入り） |
-| `about.svg` | About | 建築の設計図 |
+| `hero.jpg` | ページ上部（ヘッダー下の大きな領域） | 建設中のビルを無数の小さなロボットがよじ登り、作業員が見守る現場（AI で生成した写真風画像・縦長）。見せる高さは `style.css` の `--bg-hero-position` で調整 |
+| `about.jpg` | About | 木の家具と植物のあるリビングから庭を望む部屋（ChatGPT で生成した写真風画像。About だけ重ね色を薄めにしています） |
 | `works.svg` | Works | 建設現場（クレーン・足場） |
 | `services.svg` | （いまは未使用） | ガーデニング |
-| `contact.svg` | Contact | プール・陸上トラック |
+| `contact.jpg` | Contact | 花のフェスティバルの庭（AI で生成した写真風画像。深緑の帯の重ね色を Contact だけ 84% に薄めています） |
 
 - **写真に変えたいとき**：画像を `assets/img/bg/` に置き、`assets/css/style.css` 先頭の `--bg-hero` などのファイル名を書き換えます（例：`url("../img/bg/hero.jpg")`）。写真は横1600px程度・JPEG/WebPで300KB以下が目安です。
 - **画像を濃く／薄く見せたいとき**：同じく先頭の `--overlay-section`（大きいほど画像が薄くなる）を調整します。
