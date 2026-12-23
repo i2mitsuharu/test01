@@ -34,7 +34,7 @@
   --bg-hero: url("../img/bg/hero.jpg");  /* AI生成の写真風画像（縦長） */
   --bg-hero-position: center 72%;      /* 縦長の画像のどの高さを見せるか（0%=上端、100%=下端） */
   --bg-about: url("../img/bg/about.jpg");  /* ChatGPT で生成した写真風画像 */
-  --bg-works: url("../img/bg/works.svg");
+  --bg-works: url("../img/bg/works.jpg");  /* AI生成の写真風画像（作業小屋） */
   --bg-services: url("../img/bg/services.svg");
   --bg-contact: url("../img/bg/contact.jpg");  /* AI生成の写真風画像（花のフェスティバル） */
 
@@ -279,6 +279,8 @@ main { counter-reset: section; }
 }
 /* About は写真が見えるよう重ね色を少し薄く */
 #about { --overlay-section: 80%; }
+/* Works も写真が見えるよう少し薄く（作品カードは不透明なので読みやすさは変わらない） */
+#works { --overlay-section: 80%; }
 .section-bg.section-alt {
   --section-overlay: color-mix(in srgb, var(--color-bg-alt) var(--overlay-section), transparent);
 }

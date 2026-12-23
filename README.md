@@ -91,13 +91,13 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 
 ### 5. 背景画像を差し替える
 
-背景画像は `assets/img/bg/` にあります。ページ上部・About・Contact は AI で生成した写真風の画像、それ以外は建設・建築・ガーデニング・ジョギング・水泳をテーマにしたSVGイラストです。`hero.svg`・`about.svg`・`contact.svg` は前のイラスト版で、`--bg-hero` などを戻せばいつでも元に戻せます。
+背景画像は `assets/img/bg/` にあります。どれも AI で生成した写真風の画像です。同じ名前の `.svg` は前のイラスト版で、`--bg-hero` などを戻せばいつでも元に戻せます。
 
 | ファイル | 使われている場所 | テーマ |
 | --- | --- | --- |
 | `hero.jpg` | ページ上部（ヘッダー下の大きな領域） | 建設中のビルを無数の小さなロボットがよじ登り、作業員が見守る現場（AI で生成した写真風画像・縦長）。見せる高さは `style.css` の `--bg-hero-position` で調整 |
 | `about.jpg` | About | 木の家具と植物のあるリビングから庭を望む部屋（ChatGPT で生成した写真風画像。About だけ重ね色を薄めにしています） |
-| `works.svg` | Works | 建設現場（クレーン・足場） |
+| `works.jpg` | Works | 工具・自転車・苗が並ぶ木造の作業小屋（AI で生成した写真風画像。Works だけ重ね色を 80% に薄めています） |
 | `services.svg` | （いまは未使用） | ガーデニング |
 | `contact.jpg` | Contact | 花のフェスティバルの庭（AI で生成した写真風画像。深緑の帯の重ね色を Contact だけ 84% に薄めています） |
 
