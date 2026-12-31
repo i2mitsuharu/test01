@@ -24,6 +24,7 @@ AIとプログラミングの学習用に作ったものを置いている、趣
 │   ├── js/main.js        作品一覧の表示処理
 │   └── img/
 │       ├── favicon.svg   ブラウザのタブに出るアイコン
+│       ├── works/        作品のサムネイル画像（works.json の thumbnail で指定）
 │       └── bg/           背景画像（hero / about / works / services / contact）
 └── .github/workflows/pages.yml   自動公開の設定
 ```
@@ -56,6 +57,7 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
   "title": "作品名",
   "date": "2026-12",
   "description": "どんな課題を、どう解決したか を1〜2文で。",
+  "thumbnail": "assets/img/works/my-app.webp",
   "tags": ["Python", "自動化"],
   "links": [
     { "label": "GitHub", "url": "https://github.com/your-account/repo" },
@@ -65,6 +67,8 @@ grep -rn "Your Name\|example.com\|your-account" --include=*.html --include=*.jso
 ```
 
 タグはボタンとして自動で表示され、絞り込みに使えます。
+
+`thumbnail` は省略できます。指定するとカードの上にサムネイル画像が出て、クリックすると最初のリンク先へ移動します。画像は `assets/img/works/` に置き、横:縦 = 16:10（例：800×500px）にするときれいに収まります。WebP・JPEG・PNG のどれでも構いません。
 
 ### 3. ブラウザで動くプログラムを置く
 

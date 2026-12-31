@@ -23,7 +23,20 @@ function renderWork(work) {
     });
   });
 
-  return el("li", { class: "work" }, [
+  // サムネイル（任意）：クリックすると最初のリンク先へ。リンクは下の「試してみる」と重複するので
+  // スクリーンリーダーやキーボード操作では飛ばす（aria-hidden / tabindex=-1）
+  const firstLink = (work.links || [])[0];
+  const img = work.thumbnail
+    ? el("img", { src: work.thumbnail, alt: "", width: "800", height: "500", loading: "lazy", decoding: "async" })
+    : null;
+  const thumb = img
+    ? firstLink
+      ? el("a", { class: "work-thumb", href: firstLink.url, "aria-hidden": "true", tabindex: "-1" }, [img])
+      : el("div", { class: "work-thumb" }, [img])
+    : null;
+
+  return el("li", { class: "work" + (thumb ? " has-thumb" : "") }, [
+    thumb,
     el("h3", { text: work.title }),
     work.date ? el("p", { class: "work-meta", text: work.date }) : null,
     el("p", { class: "work-desc", text: work.description }),
